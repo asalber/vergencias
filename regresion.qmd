@@ -28,20 +28,19 @@ df2 <- read_csv("data/datos.preprocesados.sin.medidas.repetidas.csv") |>
   mutate(ID = as.factor(ID)) 
 # Pacientes con 3 o más revisones
 ids <- df |> 
-  filter(REVISION == 3) |> 
+  count(ID) |> 
+  filter(n >= 3) |> 
   pull(ID)
 ```
 
 ```{r conjuntos-variables}
-vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT1", "VHC.BT2", "VHC.BT3", "VHC.BN1", "VHC.BN2", "VHC.BN3")
+vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT2", "VHC.BT3", "VHC.BN2", "VHC.BN3")
 vars.forias <- c("FVL", "FVC", "FLC")
-vars.otras <- c("ACA", "CCF", "AAOD", "AAOI", "Dif.AAOD.hofstetter", "Dif.AAOI.hofstetter")
-vars.dep <- c("HIP.D", "HIP.I", "MIO.D", "MIO.I", "AST.D", "AST.I", "PRE.D", "PRE.I")
+vars.otras <- c("ACA", "CCF", "AAOD")
+vars.dep <- c("AMETROPIA.D", "AST.D", "PRE.D")
 vars.ind <- c(vars.vergencias, vars.forias, vars.otras)
 vars.ind.evol <- paste0(vars.ind, ".EVOL")
 vars.dep.evol <- paste0(vars.dep, ".EVOL")
-# Eliminamos la Dif de hofstetter que no tiene evoluciones
-vars.ind.evol <- vars.ind.evol[!vars.ind.evol %in% c("Dif.AAOD.hofstetter.EVOL", "Dif.AAOI.hofstetter.EVOL")]
 vars <- c(vars.ind, vars.dep)
 vars.evol <- c(vars.ind.evol, vars.dep.evol)
 ```
@@ -83,22 +82,21 @@ print.regresion <- function(model) {
 }
 ```
 
-
 ## Regresiones de las variables clínicas
 
-### Miopía
+### Ametropía
 
-```{r regresion-miopia}
-#| fig-cap: "Rectas de regresión para la miopía."
+```{r regresion-ametropia}
+#| fig-cap: "Rectas de regresión para la ametropía."
 #| fig-width: 10
 #| fig-height: 8
-regresion(df, "MIO.D")
+regresion(df, "AMETROPIA.D")
 ```
 
 #### Regresión múltiple
 
-```{r regresion-mult-miopia}
-model <- regresion.mult(df, "MIO.D", vars.ind)
+```{r regresion-mult-ametropia}
+model <- regresion.mult(df, "AMETROPIA.D", vars.ind)
 print.regresion(model)
 ```
 
@@ -140,39 +138,21 @@ print.regresion(model)
 
 **Coeficiente de determinación: $R^2 = `r round(summary(model)$r.squared,2)`$**.
 
-### Hipermetropía
-
-```{r regresion-hipermetropia}
-#| fig-cap: "Rectas de regresión para la hipermetropía."
-#| fig-width: 10
-#| fig-height: 8
-regresion(df, "HIP.D")
-```
-
-#### Regresión múltiple
-
-```{r regresion-mult-hipermetropia}
-model <- regresion.mult(df, "HIP.D", vars.ind)
-print.regresion(model)
-```
-
-**Coeficiente de determinación: $R^2 = `r round(summary(model)$r.squared,2)`$**.
-
 ## Regresiones de las evoluciones de las variables clínicas
 
-### Evolución miopía
+### Evolución ametropía
 
-```{r regresion-miopia-evol}
-#| fig-cap: "Rectas de regresión para la evolución de la miopía."
+```{r regresion-ametropia-evol}
+#| fig-cap: "Rectas de regresión para la evolución de la ametropía."
 #| fig-width: 10
 #| fig-height: 8
-regresion.evol(df, "MIO.D.EVOL")
+regresion.evol(df, "AMETROPIA.D.EVOL")
 ```
 
 #### Regresión múltiple
 
-```{r regresion-mult-miopia-evol}
-model <- regresion.mult(df, "MIO.D.EVOL", vars.ind.evol)
+```{r regresion-mult-ametropia-evol}
+model <- regresion.mult(df, "AMETROPIA.D.EVOL", vars.ind.evol)
 print.regresion(model)
 ```
 
@@ -184,7 +164,7 @@ print.regresion(model)
 #| fig-cap: "Rectas de regresión para la evolución del astigmatismo."
 #| fig-width: 10
 #| fig-height: 8
-regresion.evol(df, "AST.D")
+regresion.evol(df, "AST.D.EVOL")
 ```
 
 ```{r regresion-mult-astigmatistmo-evol}
@@ -200,7 +180,7 @@ print.regresion(model)
 #| fig-cap: "Rectas de regresión para la evolución de la presbicia."
 #| fig-width: 10
 #| fig-height: 8
-regresion.evol(df, "PRE.D")
+regresion.evol(df, "PRE.D.EVOL")
 ```
 
 ```{r regresion-mult-presbicia-evol}
@@ -210,35 +190,19 @@ print.regresion(model)
 
 **Coeficiente de determinación: $R^2 = `r round(summary(model)$r.squared,2)`$**.
 
-### Hipermetropía
-
-```{r regresion-hipermetropia-evol}
-#| fig-cap: "Rectas de regresión para la evolución de la hipermetropía."
-#| fig-width: 10
-#| fig-height: 8
-regresion.evol(df, "HIP.D")
-```
-
-```{r regresion-mult-hipermetropia-evol}
-model <- regresion.mult(df, "HIP.D.EVOL", vars.ind.evol)
-print.regresion(model)
-```
-
-**Coeficiente de determinación: $R^2 = `r round(summary(model)$r.squared,2)`$**.
-
 ## Regresiones de las evoluciones de las variables clínicas (sin medidas repetidas)
 
-### Evolución miopía
+### Evolución ametropía
 
-```{r regresion-miopia-evol-no-rep}
-#| fig-cap: "Rectas de regresión para la evolución de la miopía."
+```{r regresion-ametropia-evol-no-rep}
+#| fig-cap: "Rectas de regresión para la evolución de la ametropía."
 #| fig-width: 10
 #| fig-height: 8
-regresion.evol(df2, "MIO.D.EVOL")
+regresion.evol(df2, "AMETROPIA.D.EVOL")
 ```
 
-```{r regresion-mult-miopia-evol-no-rep}
-model <- regresion.mult(df2, "MIO.D.EVOL", vars.ind.evol)
+```{r regresion-mult-ametropia-evol-no-rep}
+model <- regresion.mult(df2, "AMETROPIA.D.EVOL", vars.ind.evol)
 print.regresion(model)
 ```
 
@@ -250,7 +214,7 @@ print.regresion(model)
 #| fig-cap: "Rectas de regresión para la evolución del astigmatismo."
 #| fig-width: 10
 #| fig-height: 8
-regresion.evol(df2, "AST.D")
+regresion.evol(df2, "AST.D.EVOL")
 ```
 
 ```{r regresion-mult-astigmatistmo-evol-no-rep}
@@ -266,7 +230,7 @@ print.regresion(model)
 #| fig-cap: "Rectas de regresión para la evolución de la presbicia."
 #| fig-width: 10
 #| fig-height: 8
-regresion.evol(df2, "PRE.D")
+regresion.evol(df2, "PRE.D.EVOL")
 ```
 
 ```{r regresion-mult-presbicia-evol-no-rep}
@@ -276,19 +240,3 @@ print.regresion(model)
 
 **Coeficiente de determinación: $R^2 = `r round(summary(model)$r.squared,2)`$**.
 
-### Hipermetropía
-
-```{r regresion-hipermetropia-evol-no-rep}
-#| fig-cap: "Rectas de regresión para la evolución de la hipermetropía."
-#| fig-width: 10
-#| fig-height: 8
-regresion.evol(df2, "HIP.D")
-```
-
-```{r regresion-mult-hipermetropia-evol-no-rep}
-model <- regresion.mult(df2, "HIP.D.EVOL", vars.ind.evol)
-print.regresion(model)
-```
-
-**Coeficiente de determinación: $R^2 = `r round(summary(model)$r.squared,2)`$**.  
-**AIC = `r AIC(model)`**.

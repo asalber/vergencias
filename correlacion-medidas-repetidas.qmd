@@ -17,18 +17,25 @@ lapply(.packages, library, character.only=T)
 ```{r carga-datos}
 df <- read_csv("data/datos.preprocesados.csv") |>
   mutate(ID = as.factor(ID)) |>
-  arrange(ID, REVISION)
+  arrange(ID, FECHA.REVISION)
 ```
 
 ```{r conjuntos-variables}
-vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT1", "VHC.BT2", "VHC.BT3", "VHC.BN1", "VHC.BN2", "VHC.BN3")
+vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT2", "VHC.BT3", "VHC.BN2", "VHC.BN3")
 vars.forias <- c("FVL", "FVC", "FLC")
-vars.otras <- c("ACA", "CCF", "AAOD", "AAOI", "Dif.AAOD.hofstetter", "Dif.AAOI.hofstetter")
-vars.dep <- c("HIP.D", "HIP.I", "MIO.D", "MIO.I", "AST.D", "AST.I", "PRE.D", "PRE.I")
+vars.otras <- c("ACA", "CCF", "AAOD")
+vars.dep <- c("AMETROPIA.D", "AST.D", "PRE.D")
 vars.ind <- c(vars.vergencias, vars.forias, vars.otras)
 pares <- expand_grid(dep = vars.dep, ind = vars.ind)
-# Signo con el que se manifiesta cada defecto (MIO y AST se miden en dioptrías negativas)
-signo.defecto <- c(HIP.D = 1, HIP.I = 1, MIO.D = -1, MIO.I = -1, AST.D = -1, AST.I = -1, PRE.D = 1, PRE.I = 1)
+# Signo con el que se manifiesta cada defecto (AST se mide en dioptrías negativas).
+# La ametropía (signo 0) está presente con cualquier valor distinto de 0:
+# miopía si es negativa e hipermetropía si es positiva.
+signo.defecto <- c(AMETROPIA.D = 0, AST.D = -1, PRE.D = 1)
+defecto.presente <- function(y, s) if (s == 0) y != 0 else y * s > 0
+# Tipo de defecto (sin el ojo) a partir del nombre de la variable dependiente.
+tipo.defecto <- function(dep) factor(str_remove(dep, "\\.[DI]$"), levels = c("AMETROPIA", "AST", "PRE"))
+colores.defecto <- c(AMETROPIA = "#eb6834", AST = "#1baf7a", PRE = "#eda100")
+formas.defecto <- c(AMETROPIA = 17, AST = 15, PRE = 18)
 ```
 
 ```{r estructura}
@@ -46,6 +53,8 @@ Quedarse con una única revisión por paciente eliminaría casi la mitad de los 
 3. **Análisis en dos partes** para los defectos visuales, que tienen muchos ceros: GEE logístico para la presencia del defecto, separando también los efectos entre e intra paciente, y modelo mixto para su magnitud.
 
 Por último, los modelos mixtos y el análisis en dos partes se repiten añadiendo la edad como covariable, ya que la edad está relacionada tanto con los defectos visuales como con varias de las variables independientes. También se estima la fiabilidad de las mediciones y se corrige la atenuación que el error de medida produce en los coeficientes.
+
+Solo se analiza el ojo derecho (AMETROPIA.D, AST.D, PRE.D y AAOD), porque los defectos de ambos ojos están muy correlacionados y la mayoría de las variables independientes son binoculares, de modo que el ojo izquierdo aporta información prácticamente redundante.
 
 En todos los casos se contrastan los `r nrow(pares)` pares formados por las `r length(vars.ind)` variables independientes y las `r length(vars.dep)` dependientes, y los p-valores se corrigen por comparaciones múltiples con el método de Benjamini-Hochberg (BH) dentro de cada análisis. En los mapas de calor, un asterisco indica p-valor ajustado < 0.05.
 
@@ -85,7 +94,7 @@ ajuste.mixto <- function(y, x, datos = df, edad = FALSE) {
 ajuste.presencia <- function(y, x, datos = df, edad = FALSE) {
   s <- signo.defecto[[y]]
   d <- datos |> select(ID, EDAD, x = all_of(x), y = all_of(y)) |> drop_na() |>
-    mutate(x = as.numeric(scale(x)), y = as.integer(y * s > 0)) |>
+    mutate(x = as.numeric(scale(x)), y = as.integer(defecto.presente(y, s))) |>
     group_by(ID) |>
     mutate(x.entre = mean(x), x.intra = x - x.entre) |>
     ungroup()
@@ -106,7 +115,7 @@ ajuste.presencia <- function(y, x, datos = df, edad = FALSE) {
 ajuste.magnitud <- function(y, x, datos = df, edad = FALSE) {
   s <- signo.defecto[[y]]
   d <- datos |> select(ID, EDAD, x = all_of(x), y = all_of(y)) |> drop_na() |>
-    filter(y * s > 0) |>
+    filter(defecto.presente(y, s)) |>
     mutate(y = abs(y), across(c(x, y), \(v) as.numeric(scale(v))))
   f.modelo <- if (edad) y ~ x + ns(EDAD, df = 3) + (1 | ID) else y ~ x + (1 | ID)
   co <- coef(summary(lmer(f.modelo, data = d)))["x", ]
@@ -268,7 +277,7 @@ donde $i$ es el paciente, $j$ la revisión, $\bar{X}_i$ la media de la variable 
 - $\beta_E$ (**entre pacientes**) indica si los pacientes con valores medios más altos de la variable independiente tienen más defecto. Es la pregunta que responden las correlaciones clásicas, pero ahora cada paciente pesa como una unidad y no como tantas observaciones como revisiones tenga.
 - $\beta_I$ (**intra paciente**) indica si los cambios de la variable independiente dentro de un paciente van acompañados de cambios en el defecto. Es equivalente a la correlación de medidas repetidas.
 
-Los defectos con muchos ceros (sobre todo HIP y PRE) no cumplen bien la hipótesis de normalidad de los residuos, por lo que para ellos conviene contrastar estos resultados con el análisis en dos partes de la sección siguiente.
+Los defectos con muchos ceros (sobre todo PRE) no cumplen bien la hipótesis de normalidad de los residuos, por lo que para ellos conviene contrastar estos resultados con el análisis en dos partes de la sección siguiente.
 
 ```{r heatmap-mixto}
 #| fig-cap: "Coeficientes estandarizados de los modelos mixtos (efecto entre pacientes e intra paciente)."
@@ -289,14 +298,14 @@ tabla.dt(res.mixto, "β")
 
 Como en el análisis sin medidas repetidas, cada defecto se analiza en dos partes, ahora teniendo en cuenta la dependencia entre revisiones:
 
-1. **Presencia del defecto**: se codifica el defecto como presente (HIP y PRE mayores que 0; MIO y AST menores que 0) y se ajustan dos modelos logísticos de ecuaciones de estimación generalizadas (GEE):
+1. **Presencia del defecto**: se codifica el defecto como presente (AMETROPIA distinta de 0, es decir, miopía o hipermetropía; PRE mayor que 0; AST menor que 0) y se ajustan dos modelos logísticos de ecuaciones de estimación generalizadas (GEE):
    - **Con descomposición entre/intra paciente** (análisis principal): como en el modelo mixto, la variable independiente se descompone en la media del paciente y la desviación respecto a esa media. Se obtienen dos *odds ratios* (OR) poblacionales por desviación típica de la variable independiente: el OR entre pacientes y el OR intra paciente.
    - **Marginal**: con la variable sin descomponer. Da un único OR que mezcla las diferencias entre pacientes y las variaciones dentro del paciente.
 
-   Ambos modelos usan una estructura de correlación de trabajo de independencia con errores estándar robustos (sándwich), que tienen en cuenta la dependencia entre las revisiones de un mismo paciente. El modelo marginal equivale así a una regresión logística ordinaria con los errores estándar corregidos. Con variables que cambian entre revisiones, un GEE con correlación intercambiable sin descomponer solo estima correctamente la asociación si la probabilidad del defecto en una revisión depende únicamente del valor de la variable en esa revisión (Pepe y Anderson, 1994). Cuando los efectos entre e intra paciente son distintos, esa condición no se cumple y la estimación es una mezcla difícil de interpretar. Además, la presencia de los defectos es tan estable dentro de cada paciente (correlación intercambiable estimada de hasta 0.95 en la miopía) que el algoritmo con correlación intercambiable no converge en varios pares, por lo que se usa la de independencia en todos los casos. Con ella cada revisión pesa lo mismo, de modo que los pacientes con más revisiones tienen más peso en la estimación.
+   Ambos modelos usan una estructura de correlación de trabajo de independencia con errores estándar robustos (sándwich), que tienen en cuenta la dependencia entre las revisiones de un mismo paciente. El modelo marginal equivale así a una regresión logística ordinaria con los errores estándar corregidos. Con variables que cambian entre revisiones, un GEE con correlación intercambiable sin descomponer solo estima correctamente la asociación si la probabilidad del defecto en una revisión depende únicamente del valor de la variable en esa revisión (Pepe y Anderson, 1994). Cuando los efectos entre e intra paciente son distintos, esa condición no se cumple y la estimación es una mezcla difícil de interpretar. Además, la presencia de los defectos es tan estable dentro de cada paciente (con una correlación intercambiable estimada muy alta) que el algoritmo con correlación intercambiable no converge en varios pares, por lo que se usa la de independencia en todos los casos. Con ella cada revisión pesa lo mismo, de modo que los pacientes con más revisiones tienen más peso en la estimación.
 
    En todos los casos, OR > 1 indica que valores más altos de la variable se asocian a una mayor probabilidad de presentar el defecto, y OR < 1 a una menor.
-2. **Magnitud del defecto**: solo con las revisiones en las que el defecto está presente, se ajusta un modelo lineal mixto con término independiente aleatorio por paciente entre la magnitud del defecto (valor absoluto en dioptrías, de modo que un valor mayor indica siempre más defecto) y la variable independiente, ambas estandarizadas.
+2. **Magnitud del defecto**: solo con las revisiones en las que el defecto está presente, se ajusta un modelo lineal mixto con término independiente aleatorio por paciente entre la magnitud del defecto (valor absoluto en dioptrías, de modo que un valor mayor indica siempre más defecto; en la ametropía mezcla, por tanto, el grado de miopía y el de hipermetropía) y la variable independiente, ambas estandarizadas.
 
 ```{r heatmap-presencia}
 #| fig-cap: "Odds ratios (por desviación típica) del GEE logístico con descomposición entre/intra paciente para la presencia de cada defecto."
@@ -319,7 +328,7 @@ plot.heatmap(filter(res.presencia, efecto == "Marginal"), "OR", limite = 3, tran
 presencia.ancha <- res.presencia |>
   select(dep, ind, efecto, estimacion) |>
   pivot_wider(names_from = efecto, values_from = estimacion) |>
-  mutate(defecto = factor(str_sub(dep, 1, 3), levels = c("HIP", "MIO", "AST", "PRE")))
+  mutate(defecto = tipo.defecto(dep))
 cor.entre <- cor(log(presencia.ancha$Marginal), log(presencia.ancha$`Entre pacientes`))
 cor.intra <- cor(log(presencia.ancha$Marginal), log(presencia.ancha$`Intra paciente`))
 texto.gee <- if (cor.entre >= cor.intra) {
@@ -332,12 +341,12 @@ texto.gee <- if (cor.entre >= cor.intra) {
 
 res.presencia |>
   mutate(efecto = factor(efecto, levels = c("Marginal", "Entre pacientes", "Intra paciente")),
-         defecto = factor(str_sub(dep, 1, 3), levels = c("HIP", "MIO", "AST", "PRE"))) |>
+         defecto = tipo.defecto(dep)) |>
   count(efecto, defecto, wt = p.adj < 0.05) |>
   pivot_wider(names_from = defecto, values_from = n) |>
-  mutate(Total = HIP + MIO + AST + PRE) |>
-  kable(caption = paste0("Número de asociaciones significativas (p-valor BH < 0.05) con cada estrategia GEE para la presencia del defecto. Cada defecto incluye ", 2 * length(vars.ind), " pares (ojo derecho e izquierdo)."),
-        col.names = c("Estrategia", "HIP", "MIO", "AST", "PRE", "Total")) |>
+  mutate(Total = AMETROPIA + AST + PRE) |>
+  kable(caption = paste0("Número de asociaciones significativas (p-valor BH < 0.05) con cada estrategia GEE para la presencia del defecto. Cada defecto incluye ", length(vars.ind), " pares."),
+        col.names = c("Estrategia", "AMETROPIA", "AST", "PRE", "Total")) |>
   kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
 ```
 
@@ -352,8 +361,8 @@ presencia.ancha |>
   geom_vline(xintercept = 0, color = "grey85") +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
   geom_point(size = 2.2, alpha = 0.85) +
-  scale_color_manual(values = c(HIP = "#2a78d6", MIO = "#eb6834", AST = "#1baf7a", PRE = "#eda100")) +
-  scale_shape_manual(values = c(HIP = 16, MIO = 17, AST = 15, PRE = 18)) +
+  scale_color_manual(values = colores.defecto) +
+  scale_shape_manual(values = formas.defecto) +
   facet_wrap(~componente) +
   labs(x = "log2 OR marginal (independencia)", y = "log2 OR con descomposición", color = "Defecto", shape = "Defecto") +
   theme_minimal()
@@ -379,7 +388,7 @@ mostrar.dos.partes(res.presencia, res.magnitud)
 
 ## Análisis ajustado por edad
 
-La edad está relacionada tanto con los defectos visuales (la presbicia aparece a partir de los 40 años y la miopía progresa sobre todo en la infancia y la adolescencia) como con varias de las variables independientes (la amplitud de acomodación disminuye con la edad y su diferencia respecto a la fórmula de Hofstetter se calcula a partir de ella), por lo que puede actuar como factor de confusión. Para controlarla, se repiten los modelos mixtos y el análisis en dos partes añadiendo la edad como covariable:
+La edad está relacionada tanto con los defectos visuales (la presbicia aparece a partir de los 40 años y la miopía progresa sobre todo en la infancia y la adolescencia) como con varias de las variables independientes (la amplitud de acomodación disminuye con la edad), por lo que puede actuar como factor de confusión. Para controlarla, se repiten los modelos mixtos y el análisis en dos partes añadiendo la edad como covariable:
 
 - **Modelos mixtos**: la edad se descompone igual que la variable independiente, en la edad media del paciente, que entra mediante un spline natural con 3 grados de libertad para recoger relaciones no lineales como la aparición de la presbicia, y su variación dentro del paciente, que entra de forma lineal y equivale al tiempo transcurrido desde la primera revisión.
 - **GEE para la presencia**: en ambos modelos, la edad en cada revisión entra mediante un spline natural con 3 grados de libertad. A diferencia del modelo mixto, no se descompone en edad media y variación intra paciente: en la presbicia eso produce separación completa, porque dentro de cada paciente su aparición queda totalmente determinada por el aumento de la edad, y las estimaciones divergen.
@@ -427,7 +436,7 @@ comparacion <- inner_join(apilar(res.mixto.sin, res.presencia.sin, res.magnitud.
                           apilar(res.mixto.edad, res.presencia.edad, res.magnitud.edad),
                           by = c("analisis", "dep", "ind"), suffix = c(".sin", ".edad")) |>
   mutate(analisis = fct_inorder(analisis),
-         defecto = factor(str_sub(dep, 1, 3), levels = c("HIP", "MIO", "AST", "PRE")))
+         defecto = tipo.defecto(dep))
 
 cambio.defecto <- comparacion |>
   group_by(defecto) |>
@@ -457,7 +466,7 @@ comparacion |>
               group_by(analisis) |>
               summarise(Total = paste0(sum(p.adj.sin < 0.05), " → ", sum(p.adj.edad < 0.05))),
             by = "analisis") |>
-  kable(caption = paste0("Número de asociaciones significativas (p-valor BH < 0.05) sin ajustar → ajustando por edad. Cada defecto incluye ", 2 * length(vars.ind), " pares (ojo derecho e izquierdo)."),
+  kable(caption = paste0("Número de asociaciones significativas (p-valor BH < 0.05) sin ajustar → ajustando por edad. Cada defecto incluye ", length(vars.ind), " pares."),
         col.names = c("Análisis", levels(comparacion$defecto), "Total")) |>
   kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
 ```
@@ -471,8 +480,8 @@ ggplot(comparacion, aes(x = estimacion.sin, y = estimacion.edad, color = defecto
   geom_vline(xintercept = 0, color = "grey85") +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
   geom_point(size = 2.2, alpha = 0.85) +
-  scale_color_manual(values = c(HIP = "#2a78d6", MIO = "#eb6834", AST = "#1baf7a", PRE = "#eda100")) +
-  scale_shape_manual(values = c(HIP = 16, MIO = 17, AST = 15, PRE = 18)) +
+  scale_color_manual(values = colores.defecto) +
+  scale_shape_manual(values = formas.defecto) +
   facet_wrap(~analisis, scales = "free", ncol = 3) +
   labs(x = "Estimación sin ajustar", y = "Estimación ajustada por edad", color = "Defecto", shape = "Defecto") +
   theme_minimal()
@@ -621,7 +630,7 @@ ver.fiab <- \(v, col) fiabilidad[[col]][fiabilidad$variable == v]
 
 `r texto.fiabilidad`
 
-El ICC depende de la heterogeneidad de la muestra además del error de medida. Por ejemplo, Dif.AAOD.hofstetter tiene un ICC de `r round(ver.fiab("Dif.AAOD.hofstetter", "icc.6"), 2)` frente a `r round(ver.fiab("AAOD", "icc.6"), 2)` de AAOD, con una varianza de error similar (`r round(ver.fiab("Dif.AAOD.hofstetter", "var.error.6"), 2)` frente a `r round(ver.fiab("AAOD", "var.error.6"), 2)`), porque su variabilidad entre pacientes incluye la de la edad a través de la fórmula de Hofstetter. Por eso, para corregir la atenuación se utiliza directamente la varianza del error y no el ICC. Además, para varias variables el ICC con pares de hasta 1 año es mayor que con pares de hasta 6 meses, lo que no debería ocurrir si la única diferencia fuera el tiempo transcurrido y refleja la imprecisión de las estimaciones con tan pocos pares.
+El ICC depende de la heterogeneidad de la muestra además del error de medida: dos variables con la misma varianza de error tienen un ICC muy distinto si una de ellas varía mucho más entre pacientes. Por eso, para corregir la atenuación se utiliza directamente la varianza del error y no el ICC. Además, para varias variables el ICC con pares de hasta 1 año es mayor que con pares de hasta 6 meses, lo que no debería ocurrir si la única diferencia fuera el tiempo transcurrido y refleja la imprecisión de las estimaciones con tan pocos pares.
 
 ### Corrección de la atenuación
 
@@ -715,7 +724,7 @@ En general, los componentes entre pacientes son bastante más fiables que los in
 
 ## Consideraciones
 
-- **Edad y tiempo de seguimiento**: dentro de un paciente, las revisiones sucesivas coinciden con un aumento de la edad, que afecta a la vez a la presbicia, a la amplitud de acomodación (AAOD, AAOI) y a su diferencia respecto a la fórmula de Hofstetter. La sección de análisis ajustado por edad controla este factor. Aun así, Dif.AAOD.hofstetter y Dif.AAOI.hofstetter se definen a partir de la edad esperada, por lo que su asociación con la presbicia debe interpretarse con cautela incluso después del ajuste.
+- **Edad y tiempo de seguimiento**: dentro de un paciente, las revisiones sucesivas coinciden con un aumento de la edad, que afecta a la vez a la presbicia y a la amplitud de acomodación (AAOD). La sección de análisis ajustado por edad controla este factor.
 - **Error de medida**: la fiabilidad de varias vergencias y del AC/A es baja, lo que atenúa las asociaciones hacia cero. Los resultados no significativos no deben interpretarse como ausencia de relación, sino como falta de potencia para detectarla, sobre todo en los efectos intra paciente.
-- **Ojo derecho e izquierdo**: los defectos de ambos ojos están muy correlacionados, por lo que los resultados de D e I son prácticamente redundantes y no deben interpretarse como evidencia independiente.
+- **Solo ojo derecho**: se analiza únicamente el ojo derecho porque los defectos de ambos ojos están muy correlacionados. Al repetir los análisis con los dos ojos o con su media se obtienen prácticamente las mismas asociaciones; las que solo aparecían en uno de los dos ojos no se mantienen y probablemente se deben al azar.
 - **Comparaciones múltiples**: con `r nrow(pares)` contrastes por análisis cabe esperar unos `r round(0.05 * nrow(pares))` resultados significativos al 5% por azar, por lo que conviene basar las conclusiones en los p-valores ajustados por Benjamini-Hochberg.

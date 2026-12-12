@@ -21,13 +21,14 @@ df2 <- read_csv("../data/datos.preprocesados.sin.medidas.repetidas.csv") |>
 
 # Pacientes con 3 o más revisones
 ids <- df |>
-  filter(REVISION == 3) |>
+  count(ID) |>
+  filter(n >= 3) |>
   pull(ID)
 
 # Variables
-vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT1", "VHC.BT2", "VHC.BT3", "VHC.BN1", "VHC.BN2", "VHC.BN3")
+vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT2", "VHC.BT3", "VHC.BN2", "VHC.BN3")
 vars.forias <- c("FVL", "FVC", "FLC")
-vars.dep <- c("EME.D", "EME.I", "HIP.D", "HIP.I", "MIO.D", "MIO.I", "AST.D", "AST.I", "PRE.D", "PRE.I")
+vars.dep <- c("AMETROPIA.D", "AST.D", "PRE.D")
 vars.dep.evol <- paste0(vars.dep, ".EVOL")
 vars.ind <- c(vars.vergencias, vars.forias)
 vars.ind.evol <- paste0(vars.ind, ".EVOL")
@@ -122,11 +123,11 @@ server <- function(input, output) {
     # Dibujo del diagrama de evolución
     p1 <- df |>
       filter(ID == input$id) |>
-      ggplot(aes(x = REVISION, y = !!input$vardep, group = 1)) +
+      ggplot(aes(x = FECHA.REVISION, y = !!input$vardep, group = 1)) +
       geom_line(col = color1)
     p2 <- df |>
       filter(ID == input$id) |>
-      ggplot(aes(x = REVISION, y = !!input$varind, group = 1)) +
+      ggplot(aes(x = FECHA.REVISION, y = !!input$varind, group = 1)) +
       geom_line(col = color2)
     grid.arrange(p1, p2, nrow = 2)
   })

@@ -34,15 +34,17 @@ df <- df.todas |>
 ```
 
 ```{r conjuntos-variables}
-vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT1", "VHC.BT2", "VHC.BT3", "VHC.BN1", "VHC.BN2", "VHC.BN3")
+vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT2", "VHC.BT3", "VHC.BN2", "VHC.BN3")
 vars.forias <- c("FVL", "FVC", "FLC")
-vars.otras <- c("ACA", "CCF", "AAOD", "AAOI", "Dif.AAOD.hofstetter", "Dif.AAOI.hofstetter")
-vars.dep <- c("HIP.D", "HIP.I", "MIO.D", "MIO.I", "AST.D", "AST.I", "PRE.D", "PRE.I")
+vars.otras <- c("ACA", "CCF", "AAOD")
+vars.dep <- c("AMETROPIA.D", "AST.D", "PRE.D")
 vars.ind <- c(vars.vergencias, vars.forias, vars.otras)
 vars <- c(vars.ind, vars.dep)
 ```
 
 Los pacientes con varias revisiones aportan mediciones que no son independientes entre sí, lo que invalida los contrastes de hipótesis habituales. Para evitarlo, este documento repite los análisis de correlación tomando **una única revisión por paciente**: la más reciente con fecha válida. Se descartan las fechas incoherentes (revisión anterior o igual a la fecha de nacimiento, o posterior a la fecha actual), y en los pacientes cuya única revisión tiene una fecha incoherente se mantiene esa revisión.
+
+Solo se analiza el ojo derecho (AMETROPIA.D, AST.D, PRE.D y AAOD), porque los defectos de ambos ojos están muy correlacionados y la mayoría de las variables independientes son binoculares, de modo que el ojo izquierdo aporta información prácticamente redundante.
 
 De este modo se pasa de `r nrow(df.todas)` revisiones a `r nrow(df)` pacientes, cada uno con una sola observación, de manera que todas las observaciones son independientes. Como contrapartida, se descarta información: los pacientes con seguimiento aportan lo mismo que los que solo tienen una revisión, y no se puede estudiar la evolución de las variables. El documento de correlación con medidas repetidas aprovecha todas las revisiones mediante modelos que tienen en cuenta esa dependencia.
 
@@ -81,15 +83,17 @@ plot.boxplot.bin <- function(data, var.bin, vars.cont) {
 
 # Correlación de Kendall entre la magnitud del defecto y las variables
 # independientes, restringida a los individuos que presentan el defecto.
-# direccion = "positivo" -> el defecto se manifiesta con valores > 0 (p.ej. HIP, PRE)
-# direccion = "negativo" -> el defecto se manifiesta con valores < 0 (p.ej. MIO, AST)
-tabla.correlacion.magnitud <- function(data, var.dep, vars.ind, direccion = c("positivo", "negativo")) {
+# direccion = "positivo" -> el defecto se manifiesta con valores > 0 (p.ej. PRE)
+# direccion = "negativo" -> el defecto se manifiesta con valores < 0 (p.ej. AST)
+# direccion = "ambos"    -> el defecto se manifiesta con valores != 0 (AMETROPIA: miopía < 0,
+#                           hipermetropía > 0); la magnitud es el valor absoluto.
+tabla.correlacion.magnitud <- function(data, var.dep, vars.ind, direccion = c("positivo", "negativo", "ambos")) {
   direccion <- match.arg(direccion)
-  sub <- if (direccion == "positivo") {
-    data |> filter(.data[[var.dep]] > 0)
-  } else {
-    data |> filter(.data[[var.dep]] < 0)
-  }
+  sub <- switch(direccion,
+    positivo = data |> filter(.data[[var.dep]] > 0),
+    negativo = data |> filter(.data[[var.dep]] < 0),
+    ambos = data |> filter(.data[[var.dep]] != 0) |> mutate(across(all_of(var.dep), abs))
+  )
   map_dfr(vars.ind, function(v) {
     test <- suppressWarnings(cor.test(sub[[var.dep]], sub[[v]], method = "kendall"))
     tibble(variable = v, n = nrow(sub), tau = unname(test$estimate), p.valor = test$p.value)
@@ -141,7 +145,7 @@ interpretar.magnitud <- function(tabla, var.dep) {
 
 # Ejecuta el análisis completo (biserial + magnitud) para una variable dependiente
 # de baja variabilidad y devuelve tablas, gráfico y texto interpretativo.
-analizar.defecto <- function(data, var.dep, vars.ind, direccion = c("positivo", "negativo")) {
+analizar.defecto <- function(data, var.dep, vars.ind, direccion = c("positivo", "negativo", "ambos")) {
   direccion <- match.arg(direccion)
   var.bin <- paste0(var.dep, ".bin")
   tabla.bin <- tabla.biserial(data, var.bin, vars.ind)
@@ -185,20 +189,24 @@ df |> select(vars) |>
   guides(fill = guide_colourbar(title="Coef. correlación\nKendall"))
 ```
 
-## Correlación con variables de baja variabilidad o muy asimétricas (HIP.D, HIP.I, MIO.D, MIO.I, AST.D, AST.I, PRE.D, PRE.I)
+## Correlación con variables de baja variabilidad o muy asimétricas (AMETROPIA.D, AST.D, PRE.D)
 
 Los defectos visuales tienen una gran proporción de ceros, que indican ausencia del defecto, por lo que los coeficientes de correlación habituales (Pearson, Spearman, Kendall) tienen poca potencia y son poco fiables para estas variables. Por eso se analizan en dos partes:
 
 1. **Presencia del defecto**: se dicotomiza la variable (sin defecto / con defecto) y se compara la distribución de cada variable independiente entre ambos grupos mediante el test de Wilcoxon-Mann-Whitney, con el coeficiente de correlación biserial por rangos como tamaño del efecto.
 2. **Magnitud del defecto**: restringido a los pacientes que presentan el defecto, se calcula la correlación de Kendall entre la magnitud del defecto y cada variable independiente.
 
-HIP.D, HIP.I, PRE.D y PRE.I se codifican como defecto presente cuando el valor es mayor que 0. MIO.D, MIO.I, AST.D y AST.I (dioptrías negativas) se codifican como defecto presente cuando el valor es menor que 0.
+AMETROPIA.D se codifica como defecto presente cuando el valor es distinto de 0 (miopía si es negativo, hipermetropía si es positivo), y su magnitud es el valor absoluto. PRE.D se codifica como defecto presente cuando el valor es mayor que 0. AST.D (dioptrías negativas) se codifica como defecto presente cuando el valor es menor que 0.
 
 ```{r dicotomizacion}
-vars.dep.pos <- c("HIP.D", "HIP.I", "PRE.D", "PRE.I")
-vars.dep.neg <- c("MIO.D", "MIO.I", "AST.D", "AST.I")
+vars.dep.ambos <- c("AMETROPIA.D")
+vars.dep.pos <- c("PRE.D")
+vars.dep.neg <- c("AST.D")
 
 df <- df |>
+  mutate(across(all_of(vars.dep.ambos),
+                ~factor(if_else(.x != 0, "Sí", "No"), levels = c("No", "Sí")),
+                .names = "{.col}.bin")) |>
   mutate(across(all_of(vars.dep.pos),
                 ~factor(if_else(.x > 0, "Sí", "No"), levels = c("No", "Sí")),
                 .names = "{.col}.bin")) |>
@@ -217,117 +225,33 @@ map_dfr(vars.dep, function(v) {
   kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
 ```
 
-### HIP.D
+### AMETROPIA.D
 
-```{r analisis-hip-d}
-#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de hipermetropía (HIP.D) y las variables independientes."
-res.hip.d <- analizar.defecto(df, "HIP.D", vars.ind, "positivo")
-res.hip.d$tabla.biserial |>
+```{r analisis-ametropia-d}
+#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de ametropía (AMETROPIA.D) y las variables independientes."
+res.ametropia.d <- analizar.defecto(df, "AMETROPIA.D", vars.ind, "ambos")
+res.ametropia.d$tabla.biserial |>
   kable(digits = 3) |>
   kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
 ```
 
-`r res.hip.d$texto.biserial`
+`r res.ametropia.d$texto.biserial`
 
-```{r boxplot-hip-d}
-#| fig-cap: "Distribución de las variables independientes según presencia de hipermetropía (HIP.D)."
+```{r boxplot-ametropia-d}
+#| fig-cap: "Distribución de las variables independientes según presencia de ametropía (AMETROPIA.D)."
 #| fig-width: 10
 #| fig-height: 10
-res.hip.d$plot.boxplot
+res.ametropia.d$plot.boxplot
 ```
 
-```{r magnitud-hip-d}
-#| tbl-cap: "Correlación de Kendall entre la magnitud de HIP.D y las variables independientes (solo pacientes con hipermetropía)."
-res.hip.d$tabla.magnitud |>
+```{r magnitud-ametropia-d}
+#| tbl-cap: "Correlación de Kendall entre la magnitud de AMETROPIA.D y las variables independientes (solo pacientes con ametropía; magnitud en valor absoluto)."
+res.ametropia.d$tabla.magnitud |>
   kable(digits = 3) |>
   kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
 ```
 
-`r res.hip.d$texto.magnitud`
-
-### HIP.I
-
-```{r analisis-hip-i}
-#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de hipermetropía (HIP.I) y las variables independientes."
-res.hip.i <- analizar.defecto(df, "HIP.I", vars.ind, "positivo")
-res.hip.i$tabla.biserial |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.hip.i$texto.biserial`
-
-```{r boxplot-hip-i}
-#| fig-cap: "Distribución de las variables independientes según presencia de hipermetropía (HIP.I)."
-#| fig-width: 10
-#| fig-height: 10
-res.hip.i$plot.boxplot
-```
-
-```{r magnitud-hip-i}
-#| tbl-cap: "Correlación de Kendall entre la magnitud de HIP.I y las variables independientes (solo pacientes con hipermetropía)."
-res.hip.i$tabla.magnitud |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.hip.i$texto.magnitud`
-
-### MIO.D
-
-```{r analisis-mio-d}
-#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de miopía (MIO.D) y las variables independientes."
-res.mio.d <- analizar.defecto(df, "MIO.D", vars.ind, "negativo")
-res.mio.d$tabla.biserial |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.mio.d$texto.biserial`
-
-```{r boxplot-mio-d}
-#| fig-cap: "Distribución de las variables independientes según presencia de miopía (MIO.D)."
-#| fig-width: 10
-#| fig-height: 10
-res.mio.d$plot.boxplot
-```
-
-```{r magnitud-mio-d}
-#| tbl-cap: "Correlación de Kendall entre la magnitud de MIO.D y las variables independientes (solo pacientes con miopía)."
-res.mio.d$tabla.magnitud |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.mio.d$texto.magnitud`
-
-### MIO.I
-
-```{r analisis-mio-i}
-#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de miopía (MIO.I) y las variables independientes."
-res.mio.i <- analizar.defecto(df, "MIO.I", vars.ind, "negativo")
-res.mio.i$tabla.biserial |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.mio.i$texto.biserial`
-
-```{r boxplot-mio-i}
-#| fig-cap: "Distribución de las variables independientes según presencia de miopía (MIO.I)."
-#| fig-width: 10
-#| fig-height: 10
-res.mio.i$plot.boxplot
-```
-
-```{r magnitud-mio-i}
-#| tbl-cap: "Correlación de Kendall entre la magnitud de MIO.I y las variables independientes (solo pacientes con miopía)."
-res.mio.i$tabla.magnitud |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.mio.i$texto.magnitud`
+`r res.ametropia.d$texto.magnitud`
 
 ### AST.D
 
@@ -357,34 +281,6 @@ res.ast.d$tabla.magnitud |>
 
 `r res.ast.d$texto.magnitud`
 
-### AST.I
-
-```{r analisis-ast-i}
-#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de astigmatismo (AST.I) y las variables independientes."
-res.ast.i <- analizar.defecto(df, "AST.I", vars.ind, "negativo")
-res.ast.i$tabla.biserial |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.ast.i$texto.biserial`
-
-```{r boxplot-ast-i}
-#| fig-cap: "Distribución de las variables independientes según presencia de astigmatismo (AST.I)."
-#| fig-width: 10
-#| fig-height: 10
-res.ast.i$plot.boxplot
-```
-
-```{r magnitud-ast-i}
-#| tbl-cap: "Correlación de Kendall entre la magnitud de AST.I y las variables independientes (solo pacientes con astigmatismo)."
-res.ast.i$tabla.magnitud |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.ast.i$texto.magnitud`
-
 ### PRE.D
 
 ```{r analisis-pre-d}
@@ -412,31 +308,3 @@ res.pre.d$tabla.magnitud |>
 ```
 
 `r res.pre.d$texto.magnitud`
-
-### PRE.I
-
-```{r analisis-pre-i}
-#| tbl-cap: "Test de Wilcoxon y correlación biserial por rangos entre la presencia de presbicia (PRE.I) y las variables independientes."
-res.pre.i <- analizar.defecto(df, "PRE.I", vars.ind, "positivo")
-res.pre.i$tabla.biserial |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.pre.i$texto.biserial`
-
-```{r boxplot-pre-i}
-#| fig-cap: "Distribución de las variables independientes según presencia de presbicia (PRE.I)."
-#| fig-width: 10
-#| fig-height: 10
-res.pre.i$plot.boxplot
-```
-
-```{r magnitud-pre-i}
-#| tbl-cap: "Correlación de Kendall entre la magnitud de PRE.I y las variables independientes (solo pacientes con presbicia)."
-res.pre.i$tabla.magnitud |>
-  kable(digits = 3) |>
-  kable_styling(bootstrap_options = c("hover", "striped"), full_width = F)
-```
-
-`r res.pre.i$texto.magnitud`

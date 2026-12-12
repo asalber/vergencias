@@ -301,16 +301,11 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#correlaciones-entre-variables-clínicas" id="toc-correlaciones-entre-variables-clínicas" class="nav-link active" data-scroll-target="#correlaciones-entre-variables-clínicas">Correlaciones entre variables clínicas</a></li>
-  <li><a href="#correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-hip.d-hip.i-mio.d-mio.i-ast.d-ast.i-pre.d-pre.i" id="toc-correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-hip.d-hip.i-mio.d-mio.i-ast.d-ast.i-pre.d-pre.i" class="nav-link" data-scroll-target="#correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-hip.d-hip.i-mio.d-mio.i-ast.d-ast.i-pre.d-pre.i">Correlación con variables de baja variabilidad o muy asimétricas (HIP.D, HIP.I, MIO.D, MIO.I, AST.D, AST.I, PRE.D, PRE.I)</a>
+  <li><a href="#correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-ametropia.d-ast.d-pre.d" id="toc-correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-ametropia.d-ast.d-pre.d" class="nav-link" data-scroll-target="#correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-ametropia.d-ast.d-pre.d">Correlación con variables de baja variabilidad o muy asimétricas (AMETROPIA.D, AST.D, PRE.D)</a>
   <ul class="collapse">
-  <li><a href="#hip.d" id="toc-hip.d" class="nav-link" data-scroll-target="#hip.d">HIP.D</a></li>
-  <li><a href="#hip.i" id="toc-hip.i" class="nav-link" data-scroll-target="#hip.i">HIP.I</a></li>
-  <li><a href="#mio.d" id="toc-mio.d" class="nav-link" data-scroll-target="#mio.d">MIO.D</a></li>
-  <li><a href="#mio.i" id="toc-mio.i" class="nav-link" data-scroll-target="#mio.i">MIO.I</a></li>
+  <li><a href="#ametropia.d" id="toc-ametropia.d" class="nav-link" data-scroll-target="#ametropia.d">AMETROPIA.D</a></li>
   <li><a href="#ast.d" id="toc-ast.d" class="nav-link" data-scroll-target="#ast.d">AST.D</a></li>
-  <li><a href="#ast.i" id="toc-ast.i" class="nav-link" data-scroll-target="#ast.i">AST.I</a></li>
   <li><a href="#pre.d" id="toc-pre.d" class="nav-link" data-scroll-target="#pre.d">PRE.D</a></li>
-  <li><a href="#pre.i" id="toc-pre.i" class="nav-link" data-scroll-target="#pre.i">PRE.I</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -339,6 +334,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Los pacientes con varias revisiones aportan mediciones que no son independientes entre sí, lo que invalida los contrastes de hipótesis habituales. Para evitarlo, este documento repite los análisis de correlación tomando <strong>una única revisión por paciente</strong>: la más reciente con fecha válida. Se descartan las fechas incoherentes (revisión anterior o igual a la fecha de nacimiento, o posterior a la fecha actual), y en los pacientes cuya única revisión tiene una fecha incoherente se mantiene esa revisión.</p>
+<p>Solo se analiza el ojo derecho (AMETROPIA.D, AST.D, PRE.D y AAOD), porque los defectos de ambos ojos están muy correlacionados y la mayoría de las variables independientes son binoculares, de modo que el ojo izquierdo aporta información prácticamente redundante.</p>
 <p>De este modo se pasa de 807 revisiones a 309 pacientes, cada uno con una sola observación, de manera que todas las observaciones son independientes. Como contrapartida, se descarta información: los pacientes con seguimiento aportan lo mismo que los que solo tienen una revisión, y no se puede estudiar la evolución de las variables. El documento de correlación con medidas repetidas aprovecha todas las revisiones mediante modelos que tienen en cuenta esa dependencia.</p>
 <section id="correlaciones-entre-variables-clínicas" class="level2">
 <h2 class="anchored" data-anchor-id="correlaciones-entre-variables-clínicas">Correlaciones entre variables clínicas</h2>
@@ -373,14 +369,14 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </section>
-<section id="correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-hip.d-hip.i-mio.d-mio.i-ast.d-ast.i-pre.d-pre.i" class="level2">
-<h2 class="anchored" data-anchor-id="correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-hip.d-hip.i-mio.d-mio.i-ast.d-ast.i-pre.d-pre.i">Correlación con variables de baja variabilidad o muy asimétricas (HIP.D, HIP.I, MIO.D, MIO.I, AST.D, AST.I, PRE.D, PRE.I)</h2>
+<section id="correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-ametropia.d-ast.d-pre.d" class="level2">
+<h2 class="anchored" data-anchor-id="correlación-con-variables-de-baja-variabilidad-o-muy-asimétricas-ametropia.d-ast.d-pre.d">Correlación con variables de baja variabilidad o muy asimétricas (AMETROPIA.D, AST.D, PRE.D)</h2>
 <p>Los defectos visuales tienen una gran proporción de ceros, que indican ausencia del defecto, por lo que los coeficientes de correlación habituales (Pearson, Spearman, Kendall) tienen poca potencia y son poco fiables para estas variables. Por eso se analizan en dos partes:</p>
 <ol type="1">
 <li><strong>Presencia del defecto</strong>: se dicotomiza la variable (sin defecto / con defecto) y se compara la distribución de cada variable independiente entre ambos grupos mediante el test de Wilcoxon-Mann-Whitney, con el coeficiente de correlación biserial por rangos como tamaño del efecto.</li>
 <li><strong>Magnitud del defecto</strong>: restringido a los pacientes que presentan el defecto, se calcula la correlación de Kendall entre la magnitud del defecto y cada variable independiente.</li>
 </ol>
-<p>HIP.D, HIP.I, PRE.D y PRE.I se codifican como defecto presente cuando el valor es mayor que 0. MIO.D, MIO.I, AST.D y AST.I (dioptrías negativas) se codifican como defecto presente cuando el valor es menor que 0.</p>
+<p>AMETROPIA.D se codifica como defecto presente cuando el valor es distinto de 0 (miopía si es negativo, hipermetropía si es positivo), y su magnitud es el valor absoluto. PRE.D se codifica como defecto presente cuando el valor es mayor que 0. AST.D (dioptrías negativas) se codifica como defecto presente cuando el valor es menor que 0.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-hover table-striped caption-top table-sm small">
@@ -395,40 +391,16 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">HIP.D</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">27.5</td>
+<td style="text-align: left;">AMETROPIA.D</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">78.2</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">HIP.I</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">26.2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">MIO.D</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">51.1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">MIO.I</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">51.1</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">AST.D</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">51.8</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AST.I</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">49.8</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">52.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">PRE.D</td>
@@ -436,22 +408,16 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: right;">98</td>
 <td style="text-align: right;">31.7</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">PRE.I</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">31.7</td>
-</tr>
 </tbody>
 </table>
 </div>
 </div>
-<section id="hip.d" class="level3">
-<h3 class="anchored" data-anchor-id="hip.d">HIP.D</h3>
-<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de hipermetropía (HIP.D) y las variables independientes.">
+<section id="ametropia.d" class="level3">
+<h3 class="anchored" data-anchor-id="ametropia.d">AMETROPIA.D</h3>
+<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de ametropía (AMETROPIA.D) y las variables independientes.">
 <div class="cell-output-display">
 <table class="table table-hover table-striped caption-top table-sm small">
-<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de hipermetropía (HIP.D) y las variables independientes.</caption>
+<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de ametropía (AMETROPIA.D) y las variables independientes.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
@@ -463,751 +429,122 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.419</td>
-<td style="text-align: right;">0.000</td>
+<td style="text-align: left;">VHC.BN2</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">0.034</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.402</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">FLC</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.372</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.340</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.288</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.277</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.253</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.243</td>
-<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">-0.122</td>
+<td style="text-align: right;">0.126</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.114</td>
+<td style="text-align: right;">0.154</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ACA</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">-0.100</td>
 <td style="text-align: right;">0.209</td>
-<td style="text-align: right;">0.004</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.206</td>
-<td style="text-align: right;">0.005</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.203</td>
-<td style="text-align: right;">0.006</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.170</td>
-<td style="text-align: right;">0.009</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.172</td>
-<td style="text-align: right;">0.019</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">84</td>
-<td style="text-align: right;">-0.115</td>
-<td style="text-align: right;">0.111</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">223</td>
-<td style="text-align: right;">83</td>
-<td style="text-align: right;">-0.079</td>
-<td style="text-align: right;">0.277</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.057</td>
-<td style="text-align: right;">0.298</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.041</td>
-<td style="text-align: right;">0.406</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.043</td>
-<td style="text-align: right;">0.441</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">224</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.032</td>
-<td style="text-align: right;">0.666</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 13 de las 19 variables independientes entre los grupos con y sin HIP.D. Las asociaciones más fuertes (mayor |r biserial|) son: VHC.BT3 (r biserial = -0.42, p &lt; 0.001); ACA (r biserial = -0.4, p &lt; 0.001); FLC (r biserial = -0.37, p &lt; 0.001).</p>
-<div class="cell">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="correlacion_files/figure-html/boxplot-hip-d-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Distribución de las variables independientes según presencia de hipermetropía (HIP.D).</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de HIP.D y las variables independientes (solo pacientes con hipermetropía).">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Correlación de Kendall entre la magnitud de HIP.D y las variables independientes (solo pacientes con hipermetropía).</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">tau</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.170</td>
-<td style="text-align: right;">0.033</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.160</td>
-<td style="text-align: right;">0.045</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.157</td>
-<td style="text-align: right;">0.054</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.139</td>
-<td style="text-align: right;">0.074</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.136</td>
-<td style="text-align: right;">0.090</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.142</td>
-<td style="text-align: right;">0.091</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.134</td>
-<td style="text-align: right;">0.094</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.127</td>
-<td style="text-align: right;">0.111</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.122</td>
-<td style="text-align: right;">0.118</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.120</td>
-<td style="text-align: right;">0.132</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">85</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
 <td style="text-align: right;">-0.087</td>
-<td style="text-align: right;">0.330</td>
+<td style="text-align: right;">0.275</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.087</td>
-<td style="text-align: right;">0.340</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">85</td>
+<td style="text-align: left;">AAOD</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
 <td style="text-align: right;">-0.084</td>
-<td style="text-align: right;">0.354</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.055</td>
-<td style="text-align: right;">0.495</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.046</td>
-<td style="text-align: right;">0.585</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.028</td>
-<td style="text-align: right;">0.725</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.027</td>
-<td style="text-align: right;">0.734</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">-0.004</td>
-<td style="text-align: right;">0.963</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: right;">0.002</td>
-<td style="text-align: right;">0.981</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>Entre los pacientes con HIP.D (n = 85), la correlación de Kendall muestra 2 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: VHL.BT1 (tau = -0.17, p = 0.033); VHC.BT2 (tau = -0.16, p = 0.045).</p>
-</section>
-<section id="hip.i" class="level3">
-<h3 class="anchored" data-anchor-id="hip.i">HIP.I</h3>
-<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de hipermetropía (HIP.I) y las variables independientes.">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de hipermetropía (HIP.I) y las variables independientes.</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.no</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.si</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">r.biserial</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.373</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.362</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.345</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.324</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.314</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.259</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.236</td>
-<td style="text-align: right;">0.002</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.226</td>
-<td style="text-align: right;">0.003</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.204</td>
-<td style="text-align: right;">0.006</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.195</td>
-<td style="text-align: right;">0.009</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.157</td>
-<td style="text-align: right;">0.017</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.165</td>
-<td style="text-align: right;">0.027</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.130</td>
-<td style="text-align: right;">0.081</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.082</td>
-<td style="text-align: right;">0.145</td>
+<td style="text-align: right;">0.293</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">80</td>
-<td style="text-align: right;">-0.107</td>
-<td style="text-align: right;">0.148</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.066</td>
-<td style="text-align: right;">0.239</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.048</td>
-<td style="text-align: right;">0.334</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">0.078</td>
+<td style="text-align: right;">0.321</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">227</td>
-<td style="text-align: right;">79</td>
-<td style="text-align: right;">-0.050</td>
-<td style="text-align: right;">0.499</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">238</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">0.343</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">228</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.035</td>
-<td style="text-align: right;">0.637</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 12 de las 19 variables independientes entre los grupos con y sin HIP.I. Las asociaciones más fuertes (mayor |r biserial|) son: CCF (r biserial = 0.37, p &lt; 0.001); VHC.BT3 (r biserial = -0.36, p &lt; 0.001); FLC (r biserial = -0.34, p &lt; 0.001).</p>
-<div class="cell">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="correlacion_files/figure-html/boxplot-hip-i-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Distribución de las variables independientes según presencia de hipermetropía (HIP.I).</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de HIP.I y las variables independientes (solo pacientes con hipermetropía).">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Correlación de Kendall entre la magnitud de HIP.I y las variables independientes (solo pacientes con hipermetropía).</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">tau</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.169</td>
-<td style="text-align: right;">0.038</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.152</td>
-<td style="text-align: right;">0.063</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.124</td>
-<td style="text-align: right;">0.135</td>
+<td style="text-align: left;">CCF</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.052</td>
+<td style="text-align: right;">0.517</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.112</td>
-<td style="text-align: right;">0.175</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.076</td>
-<td style="text-align: right;">0.341</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.076</td>
-<td style="text-align: right;">0.352</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.073</td>
-<td style="text-align: right;">0.366</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.069</td>
-<td style="text-align: right;">0.401</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">-0.028</td>
+<td style="text-align: right;">0.723</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FVL</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.073</td>
-<td style="text-align: right;">0.431</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.060</td>
-<td style="text-align: right;">0.449</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.063</td>
-<td style="text-align: right;">0.450</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.058</td>
-<td style="text-align: right;">0.499</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.049</td>
-<td style="text-align: right;">0.596</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.044</td>
-<td style="text-align: right;">0.626</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.033</td>
-<td style="text-align: right;">0.687</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.015</td>
-<td style="text-align: right;">0.855</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.015</td>
-<td style="text-align: right;">0.867</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">-0.014</td>
-<td style="text-align: right;">0.874</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">0.012</td>
-<td style="text-align: right;">0.884</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>Entre los pacientes con HIP.I (n = 81), la correlación de Kendall muestra 1 asociación estadísticamente significativa (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Se trata de: VHL.BT1 (tau = -0.17, p = 0.038).</p>
-</section>
-<section id="mio.d" class="level3">
-<h3 class="anchored" data-anchor-id="mio.d">MIO.D</h3>
-<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de miopía (MIO.D) y las variables independientes.">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de miopía (MIO.D) y las variables independientes.</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.no</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.si</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">r.biserial</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.266</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.257</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.247</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.243</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.240</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.229</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.210</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.206</td>
-<td style="text-align: right;">0.002</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.176</td>
-<td style="text-align: right;">0.008</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.167</td>
-<td style="text-align: right;">0.011</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.156</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
 <td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.790</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.141</td>
-<td style="text-align: right;">0.032</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">157</td>
-<td style="text-align: right;">0.130</td>
-<td style="text-align: right;">0.044</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.105</td>
-<td style="text-align: right;">0.110</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.075</td>
-<td style="text-align: right;">0.129</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.071</td>
-<td style="text-align: right;">0.222</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.075</td>
-<td style="text-align: right;">0.253</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.038</td>
-<td style="text-align: right;">0.447</td>
+<td style="text-align: left;">VHC.BT2</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.815</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FVC</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.012</td>
-<td style="text-align: right;">0.777</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.902</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHL.BT1</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.949</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 13 de las 19 variables independientes entre los grupos con y sin MIO.D. Las asociaciones más fuertes (mayor |r biserial|) son: VHC.BT3 (r biserial = 0.27, p &lt; 0.001); AAOI (r biserial = -0.26, p &lt; 0.001); ACA (r biserial = 0.25, p &lt; 0.001).</p>
+<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 1 de las 14 variables independientes entre los grupos con y sin AMETROPIA.D. Se trata de: VHC.BN2 (r biserial = 0.17, p = 0.034).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="correlacion_files/figure-html/boxplot-mio-d-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Distribución de las variables independientes según presencia de miopía (MIO.D).</figcaption>
+<p><img src="correlacion_files/figure-html/boxplot-ametropia-d-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Distribución de las variables independientes según presencia de ametropía (AMETROPIA.D).</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de MIO.D y las variables independientes (solo pacientes con miopía).">
+<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de AMETROPIA.D y las variables independientes (solo pacientes con ametropía; magnitud en valor absoluto).">
 <div class="cell-output-display">
 <table class="table table-hover table-striped caption-top table-sm small">
-<caption>Correlación de Kendall entre la magnitud de MIO.D y las variables independientes (solo pacientes con miopía).</caption>
+<caption>Correlación de Kendall entre la magnitud de AMETROPIA.D y las variables independientes (solo pacientes con ametropía; magnitud en valor absoluto).</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
@@ -1218,421 +555,94 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.161</td>
-<td style="text-align: right;">0.012</td>
+<td style="text-align: left;">VHC.BT3</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.116</td>
+<td style="text-align: right;">0.010</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.131</td>
-<td style="text-align: right;">0.019</td>
+<td style="text-align: left;">AAOD</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">-0.072</td>
+<td style="text-align: right;">0.114</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.112</td>
-<td style="text-align: right;">0.047</td>
+<td style="text-align: left;">VHL.BT2</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.063</td>
+<td style="text-align: right;">0.166</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.114</td>
-<td style="text-align: right;">0.051</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.106</td>
-<td style="text-align: right;">0.062</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.112</td>
-<td style="text-align: right;">0.065</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.087</td>
-<td style="text-align: right;">0.168</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">158</td>
+<td style="text-align: left;">CCF</td>
+<td style="text-align: right;">241</td>
 <td style="text-align: right;">-0.059</td>
-<td style="text-align: right;">0.281</td>
+<td style="text-align: right;">0.205</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.057</td>
+<td style="text-align: left;">VHL.BN2</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.050</td>
 <td style="text-align: right;">0.297</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.054</td>
-<td style="text-align: right;">0.328</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.053</td>
-<td style="text-align: right;">0.347</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">FVC</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.048</td>
-<td style="text-align: right;">0.454</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.038</td>
-<td style="text-align: right;">0.496</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.033</td>
-<td style="text-align: right;">0.564</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.030</td>
-<td style="text-align: right;">0.592</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.028</td>
-<td style="text-align: right;">0.615</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.021</td>
-<td style="text-align: right;">0.713</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.018</td>
-<td style="text-align: right;">0.754</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.017</td>
-<td style="text-align: right;">0.767</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>Entre los pacientes con MIO.D (n = 158), la correlación de Kendall muestra 3 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: VHC.BT1 (tau = 0.16, p = 0.012); FLC (tau = 0.13, p = 0.019); VHC.BN3 (tau = -0.11, p = 0.047).</p>
-</section>
-<section id="mio.i" class="level3">
-<h3 class="anchored" data-anchor-id="mio.i">MIO.I</h3>
-<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de miopía (MIO.I) y las variables independientes.">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de miopía (MIO.I) y las variables independientes.</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.no</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.si</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">r.biserial</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.275</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.236</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.236</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.229</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.206</td>
-<td style="text-align: right;">0.002</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.198</td>
-<td style="text-align: right;">0.003</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.198</td>
-<td style="text-align: right;">0.003</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.196</td>
-<td style="text-align: right;">0.003</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.137</td>
-<td style="text-align: right;">0.038</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.129</td>
-<td style="text-align: right;">0.045</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.126</td>
-<td style="text-align: right;">0.056</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.123</td>
-<td style="text-align: right;">0.062</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">157</td>
-<td style="text-align: right;">0.100</td>
-<td style="text-align: right;">0.121</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.075</td>
-<td style="text-align: right;">0.129</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.089</td>
-<td style="text-align: right;">0.177</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.077</td>
-<td style="text-align: right;">0.186</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.054</td>
-<td style="text-align: right;">0.275</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.025</td>
-<td style="text-align: right;">0.698</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.012</td>
-<td style="text-align: right;">0.777</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 10 de las 19 variables independientes entre los grupos con y sin MIO.I. Las asociaciones más fuertes (mayor |r biserial|) son: VHC.BT3 (r biserial = 0.27, p &lt; 0.001); AAOI (r biserial = -0.24, p &lt; 0.001); CCF (r biserial = -0.24, p &lt; 0.001).</p>
-<div class="cell">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="correlacion_files/figure-html/boxplot-mio-i-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Distribución de las variables independientes según presencia de miopía (MIO.I).</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de MIO.I y las variables independientes (solo pacientes con miopía).">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Correlación de Kendall entre la magnitud de MIO.I y las variables independientes (solo pacientes con miopía).</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">tau</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.125</td>
-<td style="text-align: right;">0.025</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.121</td>
-<td style="text-align: right;">0.038</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.125</td>
-<td style="text-align: right;">0.050</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.106</td>
-<td style="text-align: right;">0.060</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.087</td>
-<td style="text-align: right;">0.149</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.086</td>
-<td style="text-align: right;">0.173</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.069</td>
-<td style="text-align: right;">0.217</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.068</td>
-<td style="text-align: right;">0.230</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.065</td>
-<td style="text-align: right;">0.243</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.065</td>
-<td style="text-align: right;">0.260</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.057</td>
-<td style="text-align: right;">0.317</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.064</td>
-<td style="text-align: right;">0.319</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.051</td>
-<td style="text-align: right;">0.363</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.041</td>
-<td style="text-align: right;">0.489</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.035</td>
-<td style="text-align: right;">0.530</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">0.035</td>
-<td style="text-align: right;">0.533</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.033</td>
-<td style="text-align: right;">0.551</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">158</td>
+<td style="text-align: right;">241</td>
 <td style="text-align: right;">-0.032</td>
-<td style="text-align: right;">0.555</td>
+<td style="text-align: right;">0.545</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">-0.025</td>
-<td style="text-align: right;">0.654</td>
+<td style="text-align: left;">FLC</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.553</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ACA</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.572</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FVL</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.632</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHL.BT1</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.663</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VHC.BT2</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">0.664</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHC.BN3</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.843</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VHC.BN2</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">0.919</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHL.BN1</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.999</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Entre los pacientes con MIO.I (n = 158), la correlación de Kendall muestra 2 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: FLC (tau = 0.12, p = 0.025); VHL.BN2 (tau = -0.12, p = 0.038).</p>
+<p>Entre los pacientes con AMETROPIA.D (n = 241), la correlación de Kendall muestra 1 asociación estadísticamente significativa (p &lt; 0.05) con la magnitud del defecto, de un total de 14 variables independientes. Se trata de: VHC.BT3 (tau = 0.12, p = 0.01).</p>
 </section>
 <section id="ast.d" class="level3">
 <h3 class="anchored" data-anchor-id="ast.d">AST.D</h3>
@@ -1652,142 +662,107 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">148</td>
-<td style="text-align: right;">160</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">161</td>
 <td style="text-align: right;">0.179</td>
 <td style="text-align: right;">0.006</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">CCF</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.153</td>
-<td style="text-align: right;">0.020</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.158</td>
+<td style="text-align: right;">0.016</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FVC</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.088</td>
-<td style="text-align: right;">0.044</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.089</td>
+<td style="text-align: right;">0.041</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.122</td>
-<td style="text-align: right;">0.064</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">0.067</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.114</td>
-<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.106</td>
+<td style="text-align: right;">0.106</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.088</td>
-<td style="text-align: right;">0.182</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.085</td>
-<td style="text-align: right;">0.195</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.070</td>
-<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.093</td>
+<td style="text-align: right;">0.157</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.069</td>
-<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.087</td>
+<td style="text-align: right;">0.187</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">VHL.BT1</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.087</td>
+<td style="text-align: right;">0.187</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">147</td>
-<td style="text-align: right;">159</td>
-<td style="text-align: right;">0.057</td>
-<td style="text-align: right;">0.378</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">0.065</td>
+<td style="text-align: right;">0.314</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">FLC</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.046</td>
-<td style="text-align: right;">0.484</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.014</td>
-<td style="text-align: right;">0.779</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.042</td>
+<td style="text-align: right;">0.523</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.017</td>
-<td style="text-align: right;">0.794</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">FVL</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.012</td>
-<td style="text-align: right;">0.808</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.016</td>
-<td style="text-align: right;">0.809</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.014</td>
-<td style="text-align: right;">0.812</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.015</td>
-<td style="text-align: right;">0.818</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.724</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.012</td>
-<td style="text-align: right;">0.854</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">0.815</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.012</td>
-<td style="text-align: right;">0.854</td>
+<td style="text-align: left;">ACA</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.868</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHC.BT3</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.905</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 3 de las 19 variables independientes entre los grupos con y sin AST.D. Las asociaciones más fuertes (mayor |r biserial|) son: VHL.BN2 (r biserial = 0.18, p = 0.006); CCF (r biserial = -0.15, p = 0.02); FVC (r biserial = -0.09, p = 0.044).</p>
+<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 3 de las 14 variables independientes entre los grupos con y sin AST.D. Las asociaciones más fuertes (mayor |r biserial|) son: VHL.BN2 (r biserial = 0.18, p = 0.006); CCF (r biserial = -0.16, p = 0.016); FVC (r biserial = -0.09, p = 0.041).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -1812,421 +787,94 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.144</td>
-<td style="text-align: right;">0.012</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.134</td>
-<td style="text-align: right;">0.019</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.114</td>
-<td style="text-align: right;">0.050</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.115</td>
-<td style="text-align: right;">0.050</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.111</td>
-<td style="text-align: right;">0.061</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.122</td>
+<td style="text-align: right;">0.038</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.101</td>
-<td style="text-align: right;">0.081</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.097</td>
-<td style="text-align: right;">0.103</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.094</td>
-<td style="text-align: right;">0.107</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.060</td>
-<td style="text-align: right;">0.309</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.062</td>
-<td style="text-align: right;">0.359</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.052</td>
-<td style="text-align: right;">0.370</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">-0.031</td>
-<td style="text-align: right;">0.599</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.031</td>
-<td style="text-align: right;">0.615</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.025</td>
-<td style="text-align: right;">0.702</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.022</td>
-<td style="text-align: right;">0.725</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.020</td>
-<td style="text-align: right;">0.733</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.018</td>
-<td style="text-align: right;">0.789</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.013</td>
-<td style="text-align: right;">0.819</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">160</td>
-<td style="text-align: right;">0.009</td>
-<td style="text-align: right;">0.887</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>Entre los pacientes con AST.D (n = 160), la correlación de Kendall muestra 3 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: Dif.AAOI.hofstetter (tau = -0.14, p = 0.012); Dif.AAOD.hofstetter (tau = -0.13, p = 0.019); VHC.BT3 (tau = 0.11, p = 0.05).</p>
-</section>
-<section id="ast.i" class="level3">
-<h3 class="anchored" data-anchor-id="ast.i">AST.I</h3>
-<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de astigmatismo (AST.I) y las variables independientes.">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de astigmatismo (AST.I) y las variables independientes.</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.no</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.si</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">r.biserial</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.162</td>
-<td style="text-align: right;">0.012</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.139</td>
-<td style="text-align: right;">0.034</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.125</td>
-<td style="text-align: right;">0.057</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.117</td>
-<td style="text-align: right;">0.076</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.095</td>
-<td style="text-align: right;">0.147</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.093</td>
-<td style="text-align: right;">0.155</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.092</td>
-<td style="text-align: right;">0.162</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.059</td>
-<td style="text-align: right;">0.178</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.082</td>
-<td style="text-align: right;">0.213</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.072</td>
-<td style="text-align: right;">0.271</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.064</td>
-<td style="text-align: right;">0.329</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">153</td>
-<td style="text-align: right;">153</td>
-<td style="text-align: right;">0.053</td>
-<td style="text-align: right;">0.411</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.046</td>
-<td style="text-align: right;">0.482</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.034</td>
-<td style="text-align: right;">0.605</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.020</td>
-<td style="text-align: right;">0.738</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.016</td>
-<td style="text-align: right;">0.750</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.015</td>
-<td style="text-align: right;">0.761</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.012</td>
-<td style="text-align: right;">0.852</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.000</td>
-<td style="text-align: right;">1.000</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 2 de las 19 variables independientes entre los grupos con y sin AST.I. Las asociaciones más fuertes (mayor |r biserial|) son: VHL.BN2 (r biserial = 0.16, p = 0.012); CCF (r biserial = -0.14, p = 0.034).</p>
-<div class="cell">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="correlacion_files/figure-html/boxplot-ast-i-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Distribución de las variables independientes según presencia de astigmatismo (AST.I).</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de AST.I y las variables independientes (solo pacientes con astigmatismo).">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Correlación de Kendall entre la magnitud de AST.I y las variables independientes (solo pacientes con astigmatismo).</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">tau</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.135</td>
-<td style="text-align: right;">0.021</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.133</td>
-<td style="text-align: right;">0.022</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">154</td>
+<td style="text-align: right;">161</td>
 <td style="text-align: right;">-0.113</td>
+<td style="text-align: right;">0.050</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VHC.BT3</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.111</td>
 <td style="text-align: right;">0.056</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.112</td>
-<td style="text-align: right;">0.061</td>
+<td style="text-align: left;">CCF</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.106</td>
+<td style="text-align: right;">0.072</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.107</td>
-<td style="text-align: right;">0.070</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.084</td>
-<td style="text-align: right;">0.164</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.096</td>
-<td style="text-align: right;">0.165</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.079</td>
-<td style="text-align: right;">0.203</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.071</td>
-<td style="text-align: right;">0.230</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.061</td>
-<td style="text-align: right;">0.301</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.060</td>
-<td style="text-align: right;">0.313</td>
+<td style="text-align: left;">ACA</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.105</td>
+<td style="text-align: right;">0.074</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">FLC</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.051</td>
-<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.057</td>
+<td style="text-align: right;">0.326</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.038</td>
-<td style="text-align: right;">0.575</td>
+<td style="text-align: left;">VHC.BN2</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.054</td>
+<td style="text-align: right;">0.357</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.033</td>
-<td style="text-align: right;">0.590</td>
+<td style="text-align: left;">FVC</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.060</td>
+<td style="text-align: right;">0.371</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">VHL.BT1</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">-0.035</td>
+<td style="text-align: right;">0.547</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.030</td>
-<td style="text-align: right;">0.627</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.021</td>
-<td style="text-align: right;">0.732</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">0.616</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">-0.013</td>
-<td style="text-align: right;">0.823</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">FVL</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.008</td>
-<td style="text-align: right;">0.906</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.715</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHC.BT2</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.797</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">0.002</td>
-<td style="text-align: right;">0.970</td>
+<td style="text-align: left;">VHL.BT2</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.830</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VHL.BN2</td>
+<td style="text-align: right;">161</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.857</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Entre los pacientes con AST.I (n = 154), la correlación de Kendall muestra 2 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: Dif.AAOI.hofstetter (tau = -0.13, p = 0.021); Dif.AAOD.hofstetter (tau = -0.13, p = 0.022).</p>
+<p>Entre los pacientes con AST.D (n = 161), la correlación de Kendall muestra 2 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 14 variables independientes. Las más destacadas (mayor |tau|) son: VHC.BN3 (tau = -0.12, p = 0.038); AAOD (tau = -0.11, p = 0.05).</p>
 </section>
 <section id="pre.d" class="level3">
 <h3 class="anchored" data-anchor-id="pre.d">PRE.D</h3>
@@ -2245,109 +893,81 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.919</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.917</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">AAOD</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.784</td>
+<td style="text-align: right;">0.794</td>
 <td style="text-align: right;">0.000</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.770</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">CCF</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.704</td>
+<td style="text-align: right;">0.705</td>
 <td style="text-align: right;">0.000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">VHC.BT3</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.492</td>
+<td style="text-align: right;">-0.482</td>
 <td style="text-align: right;">0.000</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">VHC.BN3</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.387</td>
 <td style="text-align: right;">0.000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">ACA</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.365</td>
+<td style="text-align: right;">-0.358</td>
 <td style="text-align: right;">0.000</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">FLC</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.297</td>
+<td style="text-align: right;">-0.291</td>
 <td style="text-align: right;">0.000</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">VHC.BT2</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.235</td>
+<td style="text-align: right;">-0.229</td>
 <td style="text-align: right;">0.001</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">VHC.BN2</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.185</td>
-<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.182</td>
+<td style="text-align: right;">0.010</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">VHL.BT2</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
 <td style="text-align: right;">-0.163</td>
 <td style="text-align: right;">0.021</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.112</td>
-<td style="text-align: right;">0.034</td>
-</tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BN2</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">97</td>
-<td style="text-align: right;">-0.123</td>
-<td style="text-align: right;">0.078</td>
+<td style="text-align: right;">-0.125</td>
+<td style="text-align: right;">0.072</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHL.BN1</td>
 <td style="text-align: right;">210</td>
 <td style="text-align: right;">96</td>
-<td style="text-align: right;">-0.116</td>
-<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">-0.118</td>
+<td style="text-align: right;">0.089</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">FVC</td>
@@ -2360,28 +980,21 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;">FVL</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.033</td>
-<td style="text-align: right;">0.532</td>
+<td style="text-align: right;">-0.042</td>
+<td style="text-align: right;">0.420</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.037</td>
-<td style="text-align: right;">0.556</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">VHL.BT1</td>
 <td style="text-align: right;">211</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.031</td>
-<td style="text-align: right;">0.657</td>
+<td style="text-align: right;">-0.028</td>
+<td style="text-align: right;">0.696</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 13 de las 19 variables independientes entre los grupos con y sin PRE.D. Las asociaciones más fuertes (mayor |r biserial|) son: Dif.AAOI.hofstetter (r biserial = 0.92, p &lt; 0.001); Dif.AAOD.hofstetter (r biserial = 0.92, p &lt; 0.001); AAOD (r biserial = 0.78, p &lt; 0.001).</p>
+<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 9 de las 14 variables independientes entre los grupos con y sin PRE.D. Las asociaciones más fuertes (mayor |r biserial|) son: AAOD (r biserial = 0.79, p &lt; 0.001); CCF (r biserial = 0.71, p &lt; 0.001); VHC.BT3 (r biserial = -0.48, p &lt; 0.001).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -2408,419 +1021,92 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: left;">CCF</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.706</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.670</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.666</td>
+<td style="text-align: right;">0.703</td>
 <td style="text-align: right;">0.000</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">FLC</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.291</td>
+<td style="text-align: right;">-0.286</td>
 <td style="text-align: right;">0.000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ACA</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.258</td>
-<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">-0.264</td>
+<td style="text-align: right;">0.000</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">AAOD</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.240</td>
-<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.233</td>
+<td style="text-align: right;">0.002</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BN3</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.209</td>
+<td style="text-align: right;">0.205</td>
 <td style="text-align: right;">0.005</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.213</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">VHC.BT3</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.203</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.223</td>
+<td style="text-align: right;">-0.201</td>
 <td style="text-align: right;">0.006</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.222</td>
-<td style="text-align: right;">0.008</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">FVL</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.193</td>
-<td style="text-align: right;">0.018</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.169</td>
+<td style="text-align: right;">-0.180</td>
 <td style="text-align: right;">0.028</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.154</td>
-<td style="text-align: right;">0.036</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.129</td>
-<td style="text-align: right;">0.097</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.113</td>
-<td style="text-align: right;">0.129</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.028</td>
-<td style="text-align: right;">0.703</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.009</td>
-<td style="text-align: right;">0.897</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.002</td>
-<td style="text-align: right;">0.982</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>Entre los pacientes con PRE.D (n = 98), la correlación de Kendall muestra 14 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: CCF (tau = 0.71, p &lt; 0.001); Dif.AAOI.hofstetter (tau = 0.67, p &lt; 0.001); Dif.AAOD.hofstetter (tau = 0.67, p &lt; 0.001).</p>
-</section>
-<section id="pre.i" class="level3">
-<h3 class="anchored" data-anchor-id="pre.i">PRE.I</h3>
-<div class="cell" data-tbl-cap="Test de Wilcoxon y correlación biserial por rangos entre la presencia de presbicia (PRE.I) y las variables independientes.">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Test de Wilcoxon y correlación biserial por rangos entre la presencia de presbicia (PRE.I) y las variables independientes.</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.no</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n.si</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">r.biserial</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.919</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.917</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.784</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.770</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.704</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.492</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.389</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.365</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.297</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.235</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.185</td>
-<td style="text-align: right;">0.009</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BT2</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.163</td>
-<td style="text-align: right;">0.021</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.112</td>
-<td style="text-align: right;">0.034</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">97</td>
-<td style="text-align: right;">-0.123</td>
-<td style="text-align: right;">0.078</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BN1</td>
-<td style="text-align: right;">210</td>
-<td style="text-align: right;">96</td>
-<td style="text-align: right;">-0.116</td>
-<td style="text-align: right;">0.096</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVC</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.066</td>
-<td style="text-align: right;">0.156</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.033</td>
-<td style="text-align: right;">0.532</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.037</td>
-<td style="text-align: right;">0.556</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.031</td>
-<td style="text-align: right;">0.657</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>El test de Wilcoxon-Mann-Whitney encuentra diferencias estadísticamente significativas (p &lt; 0.05) en 13 de las 19 variables independientes entre los grupos con y sin PRE.I. Las asociaciones más fuertes (mayor |r biserial|) son: Dif.AAOI.hofstetter (r biserial = 0.92, p &lt; 0.001); Dif.AAOD.hofstetter (r biserial = 0.92, p &lt; 0.001); AAOD (r biserial = 0.78, p &lt; 0.001).</p>
-<div class="cell">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="correlacion_files/figure-html/boxplot-pre-i-1.png" class="img-fluid figure-img" width="960"></p>
-<figcaption>Distribución de las variables independientes según presencia de presbicia (PRE.I).</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell" data-tbl-cap="Correlación de Kendall entre la magnitud de PRE.I y las variables independientes (solo pacientes con presbicia).">
-<div class="cell-output-display">
-<table class="table table-hover table-striped caption-top table-sm small">
-<caption>Correlación de Kendall entre la magnitud de PRE.I y las variables independientes (solo pacientes con presbicia).</caption>
-<thead>
-<tr class="header">
-<th style="text-align: left;" data-quarto-table-cell-role="th">variable</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">n</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">tau</th>
-<th style="text-align: right;" data-quarto-table-cell-role="th">p.valor</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">CCF</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.706</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Dif.AAOI.hofstetter</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.670</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Dif.AAOD.hofstetter</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.666</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FLC</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.291</td>
-<td style="text-align: right;">0.000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">ACA</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.258</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOD</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.240</td>
-<td style="text-align: right;">0.001</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.209</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">AAOI</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">0.213</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.203</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">VHC.BN1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.223</td>
-<td style="text-align: right;">0.006</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHC.BT1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.222</td>
-<td style="text-align: right;">0.008</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">FVL</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.193</td>
-<td style="text-align: right;">0.018</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">VHL.BN2</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.169</td>
-<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">-0.167</td>
+<td style="text-align: right;">0.030</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">VHL.BT2</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.154</td>
-<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">-0.148</td>
+<td style="text-align: right;">0.044</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">VHL.BN1</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.129</td>
-<td style="text-align: right;">0.097</td>
+<td style="text-align: right;">-0.126</td>
+<td style="text-align: right;">0.105</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">VHC.BN2</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">0.113</td>
-<td style="text-align: right;">0.129</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">VHL.BT1</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.028</td>
-<td style="text-align: right;">0.703</td>
+<td style="text-align: right;">0.109</td>
+<td style="text-align: right;">0.141</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">VHC.BT2</td>
+<td style="text-align: left;">VHL.BT1</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.009</td>
-<td style="text-align: right;">0.897</td>
+<td style="text-align: right;">-0.024</td>
+<td style="text-align: right;">0.741</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">VHC.BT2</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">0.931</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">FVC</td>
 <td style="text-align: right;">98</td>
-<td style="text-align: right;">-0.002</td>
-<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">-0.003</td>
+<td style="text-align: right;">0.971</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Entre los pacientes con PRE.I (n = 98), la correlación de Kendall muestra 14 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 19 variables independientes. Las más destacadas (mayor |tau|) son: CCF (tau = 0.71, p &lt; 0.001); Dif.AAOI.hofstetter (tau = 0.67, p &lt; 0.001); Dif.AAOD.hofstetter (tau = 0.67, p &lt; 0.001).</p>
+<p>Entre los pacientes con PRE.D (n = 98), la correlación de Kendall muestra 9 asociaciones estadísticamente significativas (p &lt; 0.05) con la magnitud del defecto, de un total de 14 variables independientes. Las más destacadas (mayor |tau|) son: CCF (tau = 0.7, p &lt; 0.001); FLC (tau = -0.29, p &lt; 0.001); ACA (tau = -0.26, p &lt; 0.001).</p>
 
 
 </section>

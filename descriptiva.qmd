@@ -31,15 +31,16 @@ df2 <- read_csv("data/datos.preprocesados.sin.medidas.repetidas.csv") |>
   mutate(ID = as.factor(ID)) 
 # Pacientes con 3 o más revisones
 ids <- df |> 
-  filter(REVISION == 3) |> 
+  count(ID) |> 
+  filter(n >= 3) |> 
   pull(ID)
 ```
 
 ```{r conjuntos-variables}
 vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT1", "VHC.BT2", "VHC.BT3", "VHC.BN1", "VHC.BN2", "VHC.BN3")
 vars.forias <- c("FVL", "FVC", "FLC")
-vars.otras <- c("ACA", "CCF", "AAOD", "AAOI", "Dif.AAOD.hofstetter", "Dif.AAOI.hofstetter")
-vars.dep <- c("HIP.D", "HIP.I", "MIO.D", "MIO.I", "AST.D", "AST.I", "PRE.D", "PRE.I")
+vars.otras <- c("ACA", "CCF", "AAOD")
+vars.dep <- c("AMETROPIA.D", "AST.D", "PRE.D")
 vars.ind <- c(vars.vergencias, vars.forias, vars.otras)
 vars.ind.evol <- paste0(vars.ind, ".EVOL")
 vars.dep.evol <- paste0(vars.dep, ".EVOL")
@@ -200,7 +201,7 @@ df |>
   ylab("Frecuencia")
 ```
 
-Se observa que VHC.BN1 y VHC.BT1 apenas tienen variabilidad, por lo que conviene descartarlas del estudio de correlación.
+Se observa que VHC.BT1 y VHC.BN1 apenas tienen variabilidad (el 81% y el 70% de las revisiones valen 0), por lo que se descartan del resto de análisis.
 
 ### Defectos visuales
 
@@ -218,7 +219,7 @@ df |>
   ylab("Frecuencia")
 ```
 
-Se observa que HIP.D, HIP.I, PRE.D y PRE.I apenas tienen variabilidad.
+Se observa que PRE.D apenas tiene variabilidad.
 
 ## Prueba de normalidad (Shapiro-Wilks)
 
@@ -290,14 +291,14 @@ vars.dep <- vars.dep[!vars.dep %in% c("EME.D", "EME.I")]
 #| fig-height: 8
 df.dep <- df |> 
   filter(ID %in% ids) |> 
-  select(c(ID, REVISION, vars.dep)) |> 
-  pivot_longer(-c(ID, REVISION), names_to = "Variable")
+  select(c(ID, FECHA.REVISION, vars.dep)) |> 
+  pivot_longer(-c(ID, FECHA.REVISION), names_to = "Variable")
 
 p <- df |> 
   filter(ID %in% ids) |> 
-  select(c(ID, REVISION, vars.ind)) |> 
-  pivot_longer(-c(ID, REVISION), names_to = "Variable") |> 
-  ggplot(aes(x = REVISION, y = value , group = Variable, col = Variable)) +
+  select(c(ID, FECHA.REVISION, vars.ind)) |> 
+  pivot_longer(-c(ID, FECHA.REVISION), names_to = "Variable") |> 
+  ggplot(aes(x = FECHA.REVISION, y = value , group = Variable, col = Variable)) +
   geom_line() +
   geom_line(data = df.dep, aes(y = value, group = Variable, col = Variable)) +
   ylab("") +
@@ -314,12 +315,10 @@ En este apartado se ha considerado solo la evolución de cada variable en cada i
 ```{r conjuntos-variables-evoluciones}
 # vars.vergencias <- c("VHL.BT1", "VHL.BT2", "VHL.BN1", "VHL.BN2", "VHC.BT1", "VHC.BT2", "VHC.BT3", "VHC.BN1", "VHC.BN2", "VHC.BN3")
 # vars.forias <- c("FVL", "FVC", "FLC")
-# vars.dep <- c("HIP.D", "HIP.I", "MIO.D", "MIO.I", "AST.D", "AST.I", "PRE.D", "PRE.I")
+# vars.dep <- c("AMETROPIA.D", "AST.D", "PRE.D")
 # vars.ind <- c(vars.vergencias, vars.forias)
 vars.ind.evol <- paste0(vars.ind, ".EVOL")
 vars.dep.evol <- paste0(vars.dep, ".EVOL")
-# Eliminamos la Dif de hofstetter que no tiene evoluciones
-vars.ind.evol <- vars.ind.evol[!vars.ind.evol %in% c("Dif.AAOD.hofstetter.EVOL", "Dif.AAOI.hofstetter.EVOL")]
 vars.evol <- c(vars.ind.evol, vars.dep.evol)
 ```
 
