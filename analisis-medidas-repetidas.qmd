@@ -1,0 +1,259 @@
+---
+title: "Análisis con medidas repetidas"
+lang: es
+format:
+  html:
+    code-fold: true
+    code-summary: "Código R"
+    df-print: kable
+execute:
+  echo: true
+  cache: false
+fig-dpi: 110
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("analisis-comun.R")
+```
+
+Todas las revisiones: **`r nrow(dR)` revisiones de `r nlevels(dR$PAC)` pacientes**
+(mediana `r median(table(dR$PAC))` revisiones por paciente; `r sum(table(dR$PAC) >= 2)` pacientes
+con 2 o más). Las revisiones de un mismo paciente están correlacionadas, y los métodos de esta
+página lo tienen en cuenta.
+
+## Descriptivo
+
+::: {.panel-tabset}
+
+### Sexo y edad
+
+```{r}
+#| label: r-sexo-edad
+#| fig-height: 4
+se <- sexo_edad(dR, "Revisiones")
+kable(se$ts, digits = 1, caption = "Sexo (revisiones)")
+kable(se$te, digits = 1, caption = "Edad (años) por sexo, en todas las revisiones")
+se$g
+dR |> count(PAC) |> count(n, name = "Pacientes") |> rename(`Revisiones por paciente` = n) |>
+  kable(caption = "Número de revisiones por paciente")
+```
+
+### Defectos visuales
+
+```{r}
+#| label: r-defectos
+#| fig-height: 3.2
+tabla_desc(dR, defectos, "Estadísticos de los defectos visuales (todas las revisiones)")
+dR |> summarise(across(all_of(unname(presencia)), ~ 100 * mean(.))) |>
+  setNames(paste("% con", tolower(nombre_def))) |>
+  kable(digits = 1, caption = "Prevalencia de cada defecto (revisiones)")
+histos(dR, defectos, ncol = 3, bins = 30)
+```
+
+Variabilidad **entre** pacientes y **dentro** de cada paciente (pacientes con ≥ 2 revisiones):
+
+```{r}
+#| label: r-intra
+dR |> group_by(PAC) |> filter(n() >= 2) |>
+  summarise(across(all_of(c(defectos, preds)), sd)) |>
+  summarise(across(-PAC, ~ mean(.))) |>
+  pivot_longer(everything(), names_to = "Variable", values_to = "DT media dentro del paciente") |>
+  left_join(tibble(Variable = c(defectos, preds),
+                   `DT total` = sapply(dR[, c(defectos, preds)], sd)), by = "Variable") |>
+  mutate(`% de la DT total` = 100 * `DT media dentro del paciente` / `DT total`) |>
+  kable(digits = 2, caption = "Variabilidad dentro del paciente frente a la variabilidad total")
+```
+
+### Variables independientes
+
+```{r}
+#| label: r-indep
+#| fig-height: 8
+tabla_desc(dR, preds, "Estadísticos de las variables independientes (todas las revisiones)")
+histos(dR, preds, ncol = 4)
+```
+
+:::
+
+## Correlaciones
+
+### Correlación de medidas repetidas (rmcorr)
+
+**Correlación de medidas repetidas** (Bakdash y Marusich, 2017): mide si, **dentro de cada
+paciente**, los cambios de una variable independiente van acompañados de cambios en el defecto.
+Se estima con un ANCOVA `defecto ~ paciente + variable`, que elimina las diferencias medias entre
+pacientes, mediante el paquete `rmcorr`. Solo aportan información los pacientes con
+≥ 2 revisiones. gl = N − k − 1 (N revisiones, k pacientes).
+
+Responde a una pregunta distinta de la correlación de la última revisión: aquella compara
+pacientes entre sí; esta compara revisiones del mismo paciente.
+
+La matriz muestra la correlación de medidas repetidas entre todas las variables; la tabla, las
+48 correlaciones entre variables independientes y defectos, con la corrección FDR sobre esas
+48 pruebas.
+
+```{r}
+#| label: r-rmcorr
+#| fig-height: 8
+#| fig-width: 9
+rmc_mat <- suppressWarnings(rmcorr_mat("PAC", c(preds, defectos), as.data.frame(dR)))
+rmc <- rmc_mat$summary |>
+  filter(measure1 %in% preds, measure2 %in% defectos) |>
+  transmute(Predictor = measure1, Defecto = measure2, r = rmcorr.r, gl = df, p = p.vals,
+            IC_inf = lowerCI, IC_sup = upperCI) |>
+  mutate(p_FDR = p.adjust(p, "BH"))
+matriz_cor(cor_matrix = rmc_mat$matrix, titulo = "Correlaciones de medidas repetidas")
+rmc |> transmute(Defecto = nombre_def[Defecto], Predictor, r_rm = r,
+                 `IC 95 %` = sprintf("(%.2f; %.2f)", IC_inf, IC_sup), gl,
+                 p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
+                 ` ` = ifelse(p_FDR < .05, "*", "")) |>
+  kable(digits = 3, caption = "Correlaciones de medidas repetidas (* FDR < 0,05 sobre las 48 pruebas)")
+```
+
+## Modelos
+
+::: {.panel-tabset}
+
+### Componentes principales
+
+PCA de las 10 vergencias con todas las revisiones; se retienen **`r pcaR$k` componentes**.
+
+```{r}
+#| label: r-pca
+tp <- tabla_pca(pcaR)
+kable(tp$var, digits = 2, caption = "Varianza explicada")
+kable(tp$cargas, digits = 2, caption = "Cargas de las componentes retenidas")
+vR <- car::vif(lm(reformulate(c(preds, "EDAD", "SEXO"), "AMETROPIA.D"), dR))
+```
+
+VIF máximo con las 16 variables originales: **`r round(max(vR), 2)`** (`r names(which.max(vR))`).
+
+### Modelos mixtos
+
+Modelos lineales mixtos (`lmer`) con **término independiente aleatorio por paciente**: son la
+regresión múltiple del análisis sin medidas repetidas, pero usando todas las revisiones y teniendo
+en cuenta que las de un mismo paciente están correlacionadas. Mismas variables respuesta
+(ametropía con signo, |astigmatismo|, presbicia ≥ 35 años). Los p-valores usan la aproximación de
+Satterthwaite.
+
+```{r}
+#| label: r-mm
+mm_specs <- list(
+  "Ametropía"             = list(y = "AMETROPIA.D", dd = dR),
+  "Astigmatismo |AST|"    = list(y = "AST.ABS",     dd = dR),
+  "Presbicia (≥ 35 años)" = list(y = "PRE.D",       dd = filter(dR, EDAD >= 35)))
+corre_mm <- function(x) bind_rows(lapply(names(mm_specs), function(nm) {
+  s <- mm_specs[[nm]]
+  m <- lmerTest::lmer(reformulate(c(x, cov_aj, "(1 | PAC)"), s$y), data = s$dd)
+  r2 <- performance::r2(m); ic <- performance::icc(m)
+  formatea(coefs(m, x), "lineal") |>
+    mutate(Modelo = nm, n = nobs(m), Pacientes = n_distinct(s$dd$PAC),
+           R2_marg = r2$R2_marginal, R2_cond = r2$R2_conditional, ICC = ic$ICC_adjusted)
+}))
+mmR_o <- corre_mm(x_orig); mmR_p <- corre_mm(x_pca(pcaR$k))
+bind_rows(mmR_o |> mutate(Predictores = "Originales"), mmR_p |> mutate(Predictores = "PCA")) |>
+  distinct(Predictores, Modelo, n, Pacientes, R2_marg, R2_cond, ICC) |>
+  kable(digits = 3, caption = "Tamaño, R² marginal (efectos fijos), R² condicional (con el paciente) e ICC")
+```
+
+::: {.panel-tabset}
+
+#### Variables originales
+
+```{r}
+#| label: r-mm-o
+#| results: asis
+#| fig-height: 6.5
+#| fig-width: 10
+forest(mmR_o, "β (D) por 1 DT del predictor")
+for (nm in names(mm_specs)) cat(tabla_coef(filter(mmR_o, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+#### Componentes principales
+
+```{r}
+#| label: r-mm-p
+#| results: asis
+#| fig-height: 4.5
+#| fig-width: 10
+forest(mmR_p, "β (D) por 1 DT del predictor")
+for (nm in names(mm_specs)) cat(tabla_coef(filter(mmR_p, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+:::
+
+### Modelos en dos partes
+
+Las mismas dos partes que en el análisis sin medidas repetidas, con término independiente aleatorio
+por paciente (`glmmTMB`): logística mixta para la presencia y Gamma mixta (enlace log) para la
+magnitud.
+
+Si el modelo logístico mixto no es estimable de forma fiable (la desviación típica del efecto
+aleatorio se dispara porque casi todos los pacientes tienen siempre o nunca el defecto en sus
+revisiones), se sustituye por una **GEE** con correlación intercambiable y errores robustos,
+que también tiene en cuenta la correlación entre revisiones. La tabla indica qué método se usó.
+
+```{r}
+#| label: r-2p
+specsR <- dp_specs(dR)
+ajusta_2p_mixto <- function(s, x) {
+  f <- reformulate(c(x, cov_aj, "(1 | PAC)"), s$y)
+  if (s$esc == "gamma")
+    return(list(m = glmmTMB(f, data = s$dd, family = Gamma(link = "log")), met = "Gamma mixto"))
+  m <- tryCatch(glmmTMB(f, data = s$dd, family = binomial), error = function(e) NULL)
+  ok <- !is.null(m) && isTRUE(m$sdr$pdHess) &&
+        sqrt(VarCorr(m)$cond$PAC[1]) < 5 &&
+        all(abs(fixef(m)$cond[x]) < 5)
+  if (ok) return(list(m = m, met = "Logístico mixto"))
+  g <- geeglm(reformulate(c(x, cov_aj), s$y), data = arrange(s$dd, PAC), id = PAC,
+              family = binomial, corstr = "exchangeable")
+  list(m = g, met = "GEE logística (mixto no estimable)")
+}
+corre_2p_mixto <- function(x) bind_rows(lapply(names(specsR), function(nm) {
+  s <- specsR[[nm]]; a <- ajusta_2p_mixto(s, x)
+  formatea(coefs(a$m, x), s$esc) |>
+    mutate(Modelo = nm, n = nrow(s$dd), Pacientes = n_distinct(s$dd$PAC), Método = a$met)
+}))
+dpR_o <- corre_2p_mixto(x_orig); dpR_p <- corre_2p_mixto(x_pca(pcaR$k))
+bind_rows(dpR_o |> mutate(Predictores = "Originales"), dpR_p |> mutate(Predictores = "PCA")) |>
+  distinct(Predictores, Modelo, n, Pacientes, Método) |>
+  kable(caption = "Observaciones y método de cada parte")
+```
+
+::: {.panel-tabset}
+
+#### Variables originales
+
+```{r}
+#| label: r-2p-o
+#| results: asis
+#| fig-height: 6.5
+#| fig-width: 12
+forest(dpR_o, "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+for (nm in names(specsR)) cat(tabla_coef(filter(dpR_o, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+#### Componentes principales
+
+```{r}
+#| label: r-2p-p
+#| results: asis
+#| fig-height: 4.5
+#| fig-width: 12
+forest(dpR_p, "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+for (nm in names(specsR)) cat(tabla_coef(filter(dpR_p, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+:::
+
+:::
+
+```{r}
+#| label: guardar-resultados
+#| include: false
+dir.create(dir_resultados, showWarnings = FALSE)
+saveRDS(list(rmc = rmc, mmR_o = mmR_o, mmR_p = mmR_p, dpR_o = dpR_o, dpR_p = dpR_p),
+        file.path(dir_resultados, "medidas-repetidas.rds"))
+```

@@ -1,0 +1,312 @@
+---
+title: "Análisis sin medidas repetidas"
+lang: es
+format:
+  html:
+    code-fold: true
+    code-summary: "Código R"
+    df-print: kable
+execute:
+  echo: true
+  cache: false
+fig-dpi: 110
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("analisis-comun.R")
+```
+
+Última revisión de cada paciente: **`r nrow(dU)` pacientes**, una observación por paciente.
+
+## Descriptivo
+
+::: {.panel-tabset}
+
+### Sexo y edad
+
+```{r}
+#| label: u-sexo-edad
+#| fig-height: 4
+se <- sexo_edad(dU, "Pacientes")
+kable(se$ts, digits = 1, caption = "Sexo")
+kable(se$te, digits = 1, caption = "Edad (años) por sexo")
+se$g
+```
+
+### Defectos visuales
+
+```{r}
+#| label: u-defectos
+#| fig-height: 3.2
+tabla_desc(dU, defectos, "Estadísticos de los defectos visuales (D)")
+dU |> summarise(across(all_of(unname(presencia)), ~ 100 * mean(.))) |>
+  setNames(paste("% con", tolower(nombre_def))) |>
+  kable(digits = 1, caption = "Prevalencia de cada defecto")
+histos(dU, defectos, ncol = 3, bins = 30)
+```
+
+```{r}
+#| label: u-pre-edad
+dU |> mutate(Edad = cut(EDAD, c(0, 30, 35, 40, 45, 50, 100), right = FALSE)) |>
+  group_by(Edad) |> summarise(n = n(), `% con presbicia` = 100 * mean(PRE.SI)) |>
+  kable(digits = 1, caption = "Presbicia según edad")
+```
+
+### Variables independientes
+
+```{r}
+#| label: u-indep
+#| fig-height: 8
+tabla_desc(dU, preds, "Estadísticos de las variables independientes")
+histos(dU, preds, ncol = 4)
+```
+
+:::
+
+## Correlaciones
+
+::: {.panel-tabset}
+
+### Pearson y Spearman
+
+Correlación de cada variable independiente con cada defecto (valor con signo). Se dan las dos;
+como varias variables son asimétricas y tienen muchos ceros, **Spearman es la de referencia**.
+Son asociaciones brutas, sin ajustar por edad ni sexo. FDR sobre las 48 pruebas de cada método.
+
+```{r}
+#| label: u-cor
+cor_tab <- expand.grid(Predictor = preds, Defecto = defectos, stringsAsFactors = FALSE)
+for (m in c("pearson", "spearman")) {
+  res <- t(mapply(function(p, o) {
+    ct <- suppressWarnings(cor.test(dU[[p]], dU[[o]], method = m, exact = FALSE))
+    c(ct$estimate, ct$p.value)
+  }, cor_tab$Predictor, cor_tab$Defecto))
+  cor_tab[[paste0("r_", m)]] <- res[, 1]; cor_tab[[paste0("p_", m)]] <- res[, 2]
+  cor_tab[[paste0("pFDR_", m)]] <- p.adjust(res[, 2], "BH")
+}
+```
+
+::: {.panel-tabset}
+
+#### Spearman
+
+```{r}
+#| label: u-cor-spearman
+#| fig-height: 8
+#| fig-width: 9
+matriz_cor(dU[, c(preds, defectos)], "spearman", titulo = "Correlaciones de Spearman")
+```
+
+#### Pearson
+
+```{r}
+#| label: u-cor-pearson
+#| fig-height: 8
+#| fig-width: 9
+matriz_cor(dU[, c(preds, defectos)], "pearson", titulo = "Correlaciones de Pearson")
+```
+
+:::
+
+```{r}
+#| label: u-cor-tabla
+cor_tab |> transmute(Defecto = nombre_def[Defecto], Predictor,
+                     `r Pearson` = r_pearson, `p FDR Pearson` = signif(pFDR_pearson, 3),
+                     `rho Spearman` = r_spearman, `p FDR Spearman` = signif(pFDR_spearman, 3),
+                     ` ` = ifelse(pFDR_spearman < .05, "*", "")) |>
+  kable(digits = 3, caption = "Correlaciones de Pearson y Spearman (última revisión; * FDR Spearman < 0,05)")
+```
+
+### Biseriales
+
+Correlación entre la **presencia del defecto** (sí/no) y cada variable independiente.
+
+* **Punto-biserial** (*r~pb~*): Pearson entre la variable 0/1 y la continua, con su prueba.
+* **Biserial** (*r~b~*): supone que tras la presencia/ausencia hay una variable continua normal
+  latente (`psych::biserial`); suele ser algo mayor en valor absoluto que la punto-biserial.
+
+Un valor positivo indica que la variable independiente es mayor en quienes tienen el defecto.
+En la matriz, `AMET.SI`, `AST.SI` y `PRE.SI` son las variables de presencia (1 = con defecto), y
+sus correlaciones con las variables independientes son las punto-biseriales.
+
+```{r}
+#| label: u-biserial
+#| fig-height: 8
+#| fig-width: 9
+bis <- expand.grid(Predictor = preds, Defecto = defectos, stringsAsFactors = FALSE)
+bis[c("r_pb", "p")] <- t(mapply(function(p, o) {
+  ct <- cor.test(dU[[p]], dU[[presencia[o]]]); c(ct$estimate, ct$p.value)
+}, bis$Predictor, bis$Defecto))
+bis$r_b <- mapply(function(p, o) psych::biserial(dU[[p]], dU[[presencia[o]]])[1, 1],
+                  bis$Predictor, bis$Defecto)
+bis$p_FDR <- p.adjust(bis$p, "BH")
+bis$Presencia <- paste("Presencia de", tolower(nombre_def[bis$Defecto]))
+matriz_cor(dU[, c(preds, unname(presencia))], "pearson",
+           titulo = "Correlaciones punto-biseriales con la presencia de cada defecto")
+bis |> transmute(Presencia, Predictor, `r punto-biserial` = r_pb, `r biserial` = r_b,
+                 p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
+                 ` ` = ifelse(p_FDR < .05, "*", "")) |>
+  kable(digits = 3, caption = "Correlaciones biseriales con la presencia de cada defecto")
+```
+
+### Wilcoxon
+
+Prueba de Wilcoxon-Mann-Whitney: compara la distribución de cada variable independiente entre
+pacientes **con y sin** el defecto. El tamaño del efecto es la correlación biserial de rangos
+(*r~rb~* = 2·AUC − 1; positivo = valores mayores en quienes tienen el defecto).
+
+```{r}
+#| label: u-wilcoxon
+wil <- expand.grid(Predictor = preds, Defecto = defectos, stringsAsFactors = FALSE)
+wil_res <- t(mapply(function(p, o) {
+  x1 <- dU[[p]][dU[[presencia[o]]] == 1]; x0 <- dU[[p]][dU[[presencia[o]]] == 0]
+  w <- suppressWarnings(wilcox.test(x1, x0, exact = FALSE))
+  c(n_si = length(x1), n_no = length(x0), Med_si = median(x1), Med_no = median(x0),
+    W = unname(w$statistic), r_rb = unname(2 * w$statistic / (length(x1) * length(x0)) - 1),
+    p = w$p.value)
+}, wil$Predictor, wil$Defecto))
+wil <- cbind(wil, wil_res) |> group_by(Defecto) |> mutate(p_FDR = p.adjust(p, "BH")) |> ungroup()
+wil |> transmute(Defecto = nombre_def[Defecto], Predictor,
+                 `n con` = n_si, `n sin` = n_no, `Mediana con` = Med_si, `Mediana sin` = Med_no,
+                 r_rb, p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
+                 ` ` = ifelse(p_FDR < .05, "*", "")) |>
+  kable(digits = 3, caption = "Wilcoxon: variable independiente según presencia del defecto (FDR dentro de cada defecto)")
+```
+
+:::
+
+## Modelos
+
+::: {.panel-tabset}
+
+### Componentes principales
+
+PCA de las 10 vergencias en la última revisión de cada paciente. Se retienen
+**`r pcaU$k` componentes** (autovalor > 1).
+
+```{r}
+#| label: u-pca
+tp <- tabla_pca(pcaU)
+kable(tp$var, digits = 2, caption = "Varianza explicada")
+kable(tp$cargas, digits = 2, caption = "Cargas de las componentes retenidas")
+vU <- car::vif(lm(reformulate(c(preds, "EDAD", "SEXO"), "AMETROPIA.D"), dU))
+```
+
+VIF máximo con las 16 variables originales: **`r round(max(vU), 2)`** (`r names(which.max(vU))`).
+Un VIF < 5 indica que la colinealidad no impide estimar el modelo con las variables originales.
+
+### Regresión múltiple
+
+Regresión lineal múltiple (MCO) de cada defecto sobre todos los predictores a la vez, ajustada por
+edad y sexo. Ametropía con signo; astigmatismo y presbicia en magnitud (D), presbicia solo ≥ 35 años.
+β = cambio en dioptrías por 1 DT del predictor.
+
+```{r}
+#| label: u-rm
+ajusta_lm <- function(dd, y, x) lm(reformulate(c(x, cov_aj), y), data = dd)
+rm_specs <- list(
+  "Ametropía"            = list(y = "AMETROPIA.D", dd = dU),
+  "Astigmatismo |AST|"   = list(y = "AST.ABS",     dd = dU),
+  "Presbicia (≥ 35 años)" = list(y = "PRE.D",      dd = filter(dU, EDAD >= 35)))
+corre_rm <- function(x) bind_rows(lapply(names(rm_specs), function(nm) {
+  s <- rm_specs[[nm]]; m <- ajusta_lm(s$dd, s$y, x)
+  formatea(coefs(m, x), "lineal") |>
+    mutate(Modelo = nm, n = nobs(m), R2 = summary(m)$r.squared, R2aj = summary(m)$adj.r.squared)
+}))
+rmU_o <- corre_rm(x_orig); rmU_p <- corre_rm(x_pca(pcaU$k))
+bind_rows(rmU_o |> mutate(Predictores = "Originales"), rmU_p |> mutate(Predictores = "PCA")) |>
+  distinct(Predictores, Modelo, n, R2, R2aj) |>
+  kable(digits = 3, caption = "Tamaño muestral y R² (R² ajustado) de cada modelo")
+```
+
+::: {.panel-tabset}
+
+#### Variables originales
+
+```{r}
+#| label: u-rm-o
+#| results: asis
+#| fig-height: 6.5
+#| fig-width: 10
+forest(rmU_o, "β (D) por 1 DT del predictor")
+for (nm in names(rm_specs)) cat(tabla_coef(filter(rmU_o, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+#### Componentes principales
+
+```{r}
+#| label: u-rm-p
+#| results: asis
+#| fig-height: 4.5
+#| fig-width: 10
+forest(rmU_p, "β (D) por 1 DT del predictor")
+for (nm in names(rm_specs)) cat(tabla_coef(filter(rmU_p, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+:::
+
+### Modelos en dos partes
+
+Cada defecto se separa en dos partes (modelo *hurdle*):
+
+1. **Presencia** (sí/no): regresión logística. Efecto = **OR** por 1 DT. En la presbicia
+   (`r sum(dU$EDAD >= 35)` pacientes ≥ 35 años, casi todos con presbicia a partir de los 45) los
+   intervalos de algunas OR son muy anchos: ese modelo tiene pocos pacientes sin defecto para
+   16 predictores.
+2. **Magnitud** en quienes tienen el defecto: regresión Gamma con enlace log sobre
+   |ametropía|, |astigmatismo| o adición. Efecto = **razón de medias** por 1 DT
+   (p. ej. 1,10 = magnitud un 10 % mayor).
+
+En la ametropía la parte de magnitud mezcla miopes e hipermétropes (|ametropía|); la dirección se
+estudia en la regresión múltiple.
+
+```{r}
+#| label: u-2p
+specsU <- dp_specs(dU)
+corre_2p_glm <- function(x) bind_rows(lapply(names(specsU), function(nm) {
+  s <- specsU[[nm]]; f <- reformulate(c(x, cov_aj), s$y)
+  m <- if (s$esc == "logit") glm(f, binomial, s$dd) else glm(f, Gamma(link = "log"), s$dd)
+  formatea(coefs(m, x), s$esc) |> mutate(Modelo = nm, n = nobs(m))
+}))
+dpU_o <- corre_2p_glm(x_orig); dpU_p <- corre_2p_glm(x_pca(pcaU$k))
+dpU_o |> distinct(Modelo, n) |> kable(caption = "Observaciones en cada parte")
+```
+
+::: {.panel-tabset}
+
+#### Variables originales
+
+```{r}
+#| label: u-2p-o
+#| results: asis
+#| fig-height: 6.5
+#| fig-width: 12
+forest(dpU_o, "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+for (nm in names(specsU)) cat(tabla_coef(filter(dpU_o, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+#### Componentes principales
+
+```{r}
+#| label: u-2p-p
+#| results: asis
+#| fig-height: 4.5
+#| fig-width: 12
+forest(dpU_p, "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+for (nm in names(specsU)) cat(tabla_coef(filter(dpU_p, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+:::
+
+:::
+
+```{r}
+#| label: guardar-resultados
+#| include: false
+dir.create(dir_resultados, showWarnings = FALSE)
+saveRDS(list(cor_tab = cor_tab, bis = bis, wil = wil, rmU_o = rmU_o, rmU_p = rmU_p,
+             dpU_o = dpU_o, dpU_p = dpU_p),
+        file.path(dir_resultados, "sin-medidas-repetidas.rds"))
+```

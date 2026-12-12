@@ -16,10 +16,10 @@ website:
     search: true
     left:
       - index.qmd
-      - descriptiva.qmd
-      - correlacion.qmd
-      - correlacion-medidas-repetidas.qmd
-      - regresion.qmd
+      - datos-metodos.qmd
+      - analisis-sin-medidas-repetidas.qmd
+      - analisis-medidas-repetidas.qmd
+      - resumen.qmd
 
 format:
   html:

@@ -1,0 +1,90 @@
+---
+title: "Resumen"
+lang: es
+format:
+  html:
+    df-print: kable
+execute:
+  cache: false
+fig-dpi: 110
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("analisis-comun.R")
+# Resultados guardados al renderizar las páginas de análisis
+f_sin <- file.path(dir_resultados, "sin-medidas-repetidas.rds")
+f_con <- file.path(dir_resultados, "medidas-repetidas.rds")
+if (!file.exists(f_sin) || !file.exists(f_con))
+  stop("Renderiza antes analisis-sin-medidas-repetidas.qmd y analisis-medidas-repetidas.qmd")
+list2env(readRDS(f_sin), environment())
+list2env(readRDS(f_con), environment())
+```
+
+Asociaciones significativas tras la corrección FDR (< 0,05) en cada análisis.
+
+```{r}
+#| label: resumen
+sig_cor <- function(df, nombre, rcol, pcol, defcol = "Defecto") df |>
+  filter(.data[[pcol]] < .05) |>
+  transmute(Bloque = nombre$b, Análisis = nombre$a,
+            Defecto = nombre_def[.data[[defcol]]], Predictor,
+            Efecto = sprintf("r = %.2f", .data[[rcol]]))
+sig_mod <- function(df, b, a) df |> filter(p_FDR < .05) |>
+  transmute(Bloque = b, Análisis = a, Defecto = Modelo, Predictor,
+            Efecto = sprintf("%s = %.3f (%.3f; %.3f)", Medida, Efecto, IC_inf, IC_sup))
+SR <- "Sin medidas repetidas"; CR <- "Con medidas repetidas"
+resumen <- bind_rows(
+  sig_cor(cor_tab, list(b = SR, a = "Spearman"), "r_spearman", "pFDR_spearman"),
+  sig_cor(bis, list(b = SR, a = "Punto-biserial (presencia)"), "r_pb", "p_FDR"),
+  sig_cor(wil, list(b = SR, a = "Wilcoxon (presencia)"), "r_rb", "p_FDR"),
+  sig_mod(rmU_o, SR, "Regresión múltiple · originales"),
+  sig_mod(rmU_p, SR, "Regresión múltiple · PCA"),
+  sig_mod(dpU_o, SR, "Dos partes · originales"),
+  sig_mod(dpU_p, SR, "Dos partes · PCA"),
+  sig_cor(rmc, list(b = CR, a = "rmcorr"), "r", "p_FDR"),
+  sig_mod(mmR_o, CR, "Mixto · originales"),
+  sig_mod(mmR_p, CR, "Mixto · PCA"),
+  sig_mod(dpR_o, CR, "Dos partes mixto · originales"),
+  sig_mod(dpR_p, CR, "Dos partes mixto · PCA"))
+kable(resumen, row.names = FALSE, caption = "Asociaciones significativas (FDR < 0,05)")
+```
+
+```{r}
+#| label: resumen-mapa
+#| fig-height: 6
+#| fig-width: 11
+orden_a <- unique(resumen$Análisis)
+resumen |> mutate(Análisis = factor(Análisis, orden_a),
+                  Predictor = factor(Predictor, rev(c(preds, paste0("PC", 1:max(pcaU$k, pcaR$k)))))) |>
+  count(Análisis, Predictor, Bloque) |>
+  mutate(Bloque = factor(Bloque, c(SR, CR))) |>
+  ggplot(aes(Análisis, Predictor, fill = n)) +
+  geom_tile(colour = "white", linewidth = 1) + geom_text(aes(label = n), size = 3) +
+  scale_fill_gradient(low = "#cfe3f8", high = COL_AZUL, name = "Nº de\ndefectos") +
+  facet_grid(~ Bloque, scales = "free_x", space = "free_x") +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1)) +
+  labs(x = NULL, y = NULL, title = "En cuántos defectos o partes sale significativo cada predictor")
+```
+
+**Notas de interpretación**
+
+* Estudio observacional: las asociaciones no implican causalidad.
+* `CCF` y `AAOD` son medidas de la propia acomodación; su asociación con la presbicia es esperable y
+  en parte circular (el CCF se usa para determinar la adición y la presbicia es la pérdida de amplitud
+  de acomodación).
+* `AAOD` se registra con signo negativo (más negativo = mayor amplitud).
+* Las correlaciones brutas (Spearman, biseriales, Wilcoxon) no están ajustadas por edad; la edad
+  explica buena parte de su asociación con la presbicia. Los modelos sí ajustan por edad y sexo.
+* El análisis sin medidas repetidas compara pacientes entre sí (una revisión por paciente). El
+  análisis con medidas repetidas usa toda la información: los modelos mixtos combinan la comparación
+  entre pacientes y dentro del paciente, y rmcorr mira solo dentro del paciente.
+
+```{r}
+#| label: sesion
+#| results: asis
+cat("<details><summary>Información de la sesión de R</summary><pre>")
+print(sessionInfo())
+cat("</pre></details>")
+```
