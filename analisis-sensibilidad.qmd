@@ -1,0 +1,227 @@
+---
+title: "Análisis de sensibilidad"
+lang: es
+format:
+  html:
+    code-fold: true
+    code-summary: "Código R"
+    df-print: kable
+execute:
+  echo: true
+  cache: false
+fig-dpi: 110
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("analisis-comun.R")
+```
+
+Este análisis comprueba si los datos atípicos y las observaciones influyentes cambian los resultados de los modelos del [análisis sin medidas repetidas](analisis-sin-medidas-repetidas.qmd). Se usa la misma muestra: la última revisión de cada paciente (**`r nrow(dU)` pacientes**), y los mismos modelos con las 16 variables independientes originales, ajustados por edad y sexo:
+
+- **Regresión múltiple** de la ametropía, la magnitud del astigmatismo y la presbicia (≥ 35 años).
+- **Modelos en dos partes**: presencia del defecto (regresión logística) y magnitud cuando está presente (regresión Gamma).
+
+```{r}
+#| label: modelos
+# Especificación de los 9 modelos
+especificaciones <- function(dd) c(
+  list("Ametropía"             = list(y = "AMETROPIA.D", esc = "lineal", dd = dd),
+       "Astigmatismo |AST|"    = list(y = "AST.ABS",     esc = "lineal", dd = dd),
+       "Presbicia (≥ 35 años)" = list(y = "PRE.D",       esc = "lineal",
+                                      dd = filter(dd, EDAD >= 35))),
+  dp_specs(dd))
+
+ajusta <- function(s) {
+  f <- reformulate(c(x_orig, cov_aj), s$y)
+  switch(s$esc,
+         lineal = lm(f, data = s$dd),
+         logit  = glm(f, binomial, data = s$dd),
+         gamma  = glm(f, Gamma(link = "log"), data = s$dd))
+}
+
+# Coeficientes de todos los modelos ajustados a unos datos
+corre_todos <- function(dd) {
+  sp <- especificaciones(dd)
+  bind_rows(lapply(names(sp), function(nm) {
+    m <- ajusta(sp[[nm]])
+    formatea(coefs(m, x_orig), sp[[nm]]$esc) |> mutate(Modelo = nm, n = nobs(m))
+  }))
+}
+
+# Estandariza las variables independientes con la media y la DT de los datos originales,
+# para que los coeficientes de todos los escenarios estén en la misma escala
+estandariza <- function(dd, ref = dU) {
+  for (v in preds) dd[[paste0("z_", v)]] <- (dd[[v]] - mean(ref[[v]])) / sd(ref[[v]])
+  dd
+}
+
+orden_modelos <- names(especificaciones(dU))
+```
+
+## Observaciones influyentes
+
+Una observación es **influyente** si, al eliminarla, los coeficientes del modelo cambian de forma apreciable. Se mide con la **distancia de Cook**, y se considera influyente una observación con distancia mayor que 4/*n*, siendo *n* el número de observaciones del modelo. Es un umbral orientativo y deliberadamente estricto: suele marcar alrededor del 5 % de las observaciones.
+
+```{r}
+#| label: cook
+sp <- especificaciones(dU)
+cook <- bind_rows(lapply(names(sp), function(nm) {
+  m <- ajusta(sp[[nm]])
+  tibble(Modelo = nm, ID = sp[[nm]]$dd$ID, REVISION = sp[[nm]]$dd$REVISION,
+         Cook = cooks.distance(m), n = nobs(m), Umbral = 4 / nobs(m))
+})) |> mutate(Modelo = factor(Modelo, orden_modelos), Influyente = Cook > Umbral)
+
+cook |> group_by(Modelo) |>
+  summarise(n = first(n), Umbral = first(Umbral), Influyentes = sum(Influyente),
+            `%` = 100 * mean(Influyente), `Cook máxima` = max(Cook),
+            `ID con Cook máxima` = ID[which.max(Cook)]) |>
+  kable(digits = 3, caption = "Observaciones influyentes en cada modelo (Cook > 4/n)")
+```
+
+```{r}
+#| label: cook-grafico
+#| fig-height: 7
+#| fig-width: 10
+cook |> group_by(Modelo) |> mutate(Orden = row_number()) |> ungroup() |>
+  ggplot(aes(Orden, Cook, colour = Influyente)) +
+  geom_segment(aes(xend = Orden, yend = 0), linewidth = .3) +
+  geom_hline(aes(yintercept = Umbral), linetype = "dashed", colour = "grey50") +
+  facet_wrap(~ Modelo, scales = "free", ncol = 3) +
+  scale_colour_manual(values = c(`FALSE` = "grey60", `TRUE` = COL_ROJO), guide = "none") +
+  labs(x = "Observación", y = "Distancia de Cook")
+```
+
+Pacientes que son influyentes en 3 o más modelos:
+
+```{r}
+#| label: cook-pacientes
+cook |> filter(Influyente) |> group_by(ID, REVISION) |>
+  summarise(`Nº de modelos` = n(),
+            Modelos = paste(Modelo, collapse = "; "), .groups = "drop") |>
+  filter(`Nº de modelos` >= 3) |> arrange(desc(`Nº de modelos`), ID) |>
+  kable(row.names = FALSE)
+```
+
+## Escenarios de sensibilidad
+
+Se repiten todos los modelos en cuatro escenarios y se comparan los resultados:
+
+1. **Original**: los datos tal cual, como en el análisis sin medidas repetidas.
+2. **Sin casos a revisar**: se excluyen los `r n_distinct(casos_revisar(dU)$ID)` pacientes con algún valor dudoso (ver *Casos a revisar por un experto* en el [análisis sin medidas repetidas](analisis-sin-medidas-repetidas.qmd)).
+3. **Winsorizado**: en cada variable independiente, los valores por debajo del percentil 1 se sustituyen por el percentil 1, y los valores por encima del percentil 99 por el percentil 99. Así se limita el peso de los valores extremos sin eliminar pacientes.
+4. **Sin influyentes**: cada modelo se ajusta de nuevo sin sus propias observaciones influyentes (Cook > 4/*n*).
+
+   Este escenario tiende a dar más asociaciones significativas que el original: al quitar las observaciones que peor se ajustan al modelo, disminuye la variabilidad residual y los intervalos se estrechan. Por eso, una asociación que solo aparece en este escenario no es una prueba de que exista; lo relevante es si las asociaciones del escenario original se mantienen.
+
+En todos los escenarios las variables independientes se estandarizan con la media y la DT de los datos originales, así que los efectos son comparables entre escenarios: siempre se refieren a un aumento de 1 DT original. La corrección FDR se aplica, como en el análisis principal, a los 16 coeficientes de cada modelo.
+
+```{r}
+#| label: escenarios
+winsoriza <- function(x, p = c(.01, .99)) {
+  q <- quantile(x, p); pmin(pmax(x, q[1]), q[2])
+}
+
+# 1. Original
+res_orig <- corre_todos(estandariza(dU))
+
+# 2. Sin casos a revisar
+d_sin_casos <- dU |> filter(!ID %in% casos_revisar(dU)$ID) |> estandariza()
+res_casos <- corre_todos(d_sin_casos)
+
+# 3. Winsorizado
+d_wins <- dU |> mutate(across(all_of(preds), winsoriza)) |> estandariza()
+res_wins <- corre_todos(d_wins)
+
+# 4. Sin influyentes (en cada modelo, sin sus observaciones influyentes)
+d_std <- estandariza(dU)
+sp <- especificaciones(d_std)
+res_infl <- bind_rows(lapply(names(sp), function(nm) {
+  s <- sp[[nm]]
+  m <- ajusta(s)
+  s$dd <- s$dd[cooks.distance(m) <= 4 / nobs(m), ]
+  m2 <- ajusta(s)
+  formatea(coefs(m2, x_orig), s$esc) |> mutate(Modelo = nm, n = nobs(m2))
+}))
+
+escenarios <- c("Original", "Sin casos a revisar", "Winsorizado", "Sin influyentes")
+sens <- bind_rows(
+  res_orig  |> mutate(Escenario = escenarios[1]),
+  res_casos |> mutate(Escenario = escenarios[2]),
+  res_wins  |> mutate(Escenario = escenarios[3]),
+  res_infl  |> mutate(Escenario = escenarios[4])) |>
+  mutate(Escenario = factor(Escenario, escenarios), Modelo = factor(Modelo, orden_modelos),
+         Sig = p_FDR < .05)
+
+sens |> distinct(Modelo, Escenario, n) |>
+  pivot_wider(names_from = Escenario, values_from = n) |>
+  kable(caption = "Número de observaciones de cada modelo en cada escenario")
+```
+
+### Asociaciones significativas
+
+La tabla muestra las asociaciones significativas (FDR < 0,05) en al menos un escenario. Cada celda indica el efecto y, con un asterisco, si es significativo en ese escenario. El efecto es β en la regresión múltiple, la OR en la presencia y la razón de medias en la magnitud.
+
+```{r}
+#| label: tabla-sensibilidad
+sig_alguna <- sens |> group_by(Modelo, Predictor) |> filter(any(Sig)) |> ungroup()
+sig_alguna |>
+  mutate(Celda = sprintf("%.3f%s", Efecto, ifelse(Sig, " *", ""))) |>
+  select(Modelo, Predictor, Medida, Escenario, Celda) |>
+  pivot_wider(names_from = Escenario, values_from = Celda) |>
+  arrange(Modelo, Predictor) |>
+  kable(row.names = FALSE, caption = "Efectos en cada escenario (* FDR < 0,05)")
+```
+
+```{r}
+#| label: resumen-sensibilidad
+orig <- sens |> filter(Escenario == "Original") |>
+  select(Modelo, Predictor, est_orig = est, Sig_orig = Sig)
+sens |> filter(Escenario != "Original") |>
+  left_join(orig, by = c("Modelo", "Predictor")) |>
+  group_by(Escenario) |>
+  summarise(Significativas = sum(Sig),
+            `Se mantienen` = sum(Sig & Sig_orig),
+            `Se pierden` = sum(!Sig & Sig_orig),
+            Nuevas = sum(Sig & !Sig_orig),
+            `Mismo signo que el original (%)` = 100 * mean(sign(est) == sign(est_orig))) |>
+  kable(digits = 1, caption = paste0(
+    "Comparación con el escenario original (", sum(orig$Sig_orig),
+    " asociaciones significativas en el original)"))
+```
+
+### Efectos en cada escenario
+
+```{r}
+#| label: forest-sensibilidad-rm
+#| fig-height: 7
+#| fig-width: 11
+forest_esc <- function(r, xlab, log = FALSE) {
+  g <- r |> mutate(Predictor = factor(Predictor, rev(preds)),
+                   ref = ifelse(Medida == "β", 0, 1)) |>
+    ggplot(aes(Efecto, Predictor, colour = Escenario, shape = Sig)) +
+    geom_vline(aes(xintercept = ref), colour = "grey60") +
+    geom_errorbarh(aes(xmin = IC_inf, xmax = IC_sup), height = 0, linewidth = .4,
+                   position = position_dodge(width = .7)) +
+    geom_point(size = 1.8, position = position_dodge(width = .7)) +
+    facet_wrap(~ Modelo, scales = "free_x", ncol = 3) +
+    scale_colour_manual(values = c(Original = "grey30", `Sin casos a revisar` = COL_AZUL,
+                                   Winsorizado = COL_NAR, `Sin influyentes` = COL_ROJO)) +
+    scale_shape_manual(values = c(`FALSE` = 1, `TRUE` = 16),
+                       labels = c(`FALSE` = "No significativo", `TRUE` = "FDR < 0,05"),
+                       name = NULL) +
+    labs(x = xlab, y = NULL, colour = NULL) +
+    theme(legend.position = "top", legend.box = "vertical")
+  if (log) g + scale_x_log10() else g
+}
+forest_esc(filter(sens, Medida == "β"), "β (D) por 1 DT del predictor")
+```
+
+```{r}
+#| label: forest-sensibilidad-2p
+#| fig-height: 12
+#| fig-width: 11
+forest_esc(filter(sens, Medida != "β"),
+           "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+```

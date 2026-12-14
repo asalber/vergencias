@@ -62,6 +62,96 @@ histos <- function(dd, vars, ncol = 4, bins = 25) {
     labs(x = NULL, y = "Frecuencia")
 }
 
+# Diagramas de caja y datos atípicos (criterio de Tukey: fuera de Q1 − 1,5·RIC y Q3 + 1,5·RIC)
+cajas <- function(dd, vars, ncol = 5) {
+  dd |> select(all_of(vars)) |> pivot_longer(everything()) |>
+    mutate(name = factor(name, vars)) |>
+    ggplot(aes(x = 0, y = value)) +
+    geom_boxplot(fill = COL_AZUL, alpha = .35, width = .6,
+                 outlier.colour = COL_ROJO, outlier.size = 1.4) +
+    facet_wrap(~ name, scales = "free_y", ncol = ncol) +
+    labs(x = NULL, y = NULL) +
+    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+          panel.grid.major.x = element_blank())
+}
+
+atipicos_largo <- function(dd, vars) {
+  bind_rows(lapply(vars, function(v) {
+    x <- dd[[v]]; q <- quantile(x, c(.25, .75)); r <- diff(q)
+    lim <- c(q[1] - 1.5 * r, q[2] + 1.5 * r)
+    dd[x < lim[1] | x > lim[2], ] |>
+      transmute(ID, REVISION, Variable = v, Valor = .data[[v]],
+                Lím.inf = unname(lim[1]), Lím.sup = unname(lim[2]))
+  }))
+}
+
+tabla_atipicos <- function(dd, vars, cap) {
+  a <- atipicos_largo(dd, vars)
+  lims <- t(sapply(vars, function(v) {
+    q <- quantile(dd[[v]], c(.25, .75)); r <- diff(q)
+    c(Lím.inf = unname(q[1] - 1.5 * r), Lím.sup = unname(q[2] + 1.5 * r))
+  }))
+  tibble(Variable = vars, Lím.inf = lims[, 1], Lím.sup = lims[, 2]) |>
+    left_join(a |> group_by(Variable) |>
+                summarise(n = n(),
+                          `Valores atípicos (frecuencia)` = {
+                            t <- table(Valor); paste0(names(t), " (", t, ")", collapse = ", ")
+                          }), by = "Variable") |>
+    mutate(n = coalesce(n, 0L), `%` = 100 * n / nrow(dd),
+           `Valores atípicos (frecuencia)` = coalesce(`Valores atípicos (frecuencia)`, "")) |>
+    relocate(`%`, .after = n) |>
+    kable(digits = 2, caption = cap)
+}
+
+# Casos que conviene revisar por un experto: valores imposibles o incoherentes entre sí,
+# adiciones antes de la edad de la presbicia y valores extremos (fuera de Q1 − 3·RIC, Q3 + 3·RIC)
+casos_revisar <- function(dd) {
+  num <- function(x) vapply(x, function(v) format(v, decimal.mark = ",", digits = 7,
+                                                  drop0trailing = TRUE), character(1))
+  caso <- function(fila, criterio, detalle)
+    tibble(ID = dd$ID[fila], REVISION = dd$REVISION[fila], EDAD = dd$EDAD[fila],
+           Criterio = rep(criterio, length(fila)), Detalle = detalle)
+  out <- list()
+  # Rotura o borrosidad negativa en escalas que empiezan en 0 (ver data/variables.csv)
+  for (v in c("VHL.BT1", "VHL.BN1", "VHC.BT1", "VHC.BN1")) {
+    f <- which(dd[[v]] < 0)
+    out[[length(out) + 1]] <- caso(f, "Valor negativo fuera de la escala",
+                                   paste0(v, " = ", num(dd[[v]][f])))
+  }
+  # Rotura de 0 en lejos
+  for (v in c("VHL.BT1", "VHL.BN1")) {
+    f <- which(dd[[v]] == 0)
+    out[[length(out) + 1]] <- caso(f, "Rotura igual a 0", paste0(v, " = 0"))
+  }
+  # Recobro mayor que la rotura
+  for (p in list(c("VHL.BT1", "VHL.BT2"), c("VHL.BN1", "VHL.BN2"),
+                 c("VHC.BT2", "VHC.BT3"), c("VHC.BN2", "VHC.BN3"))) {
+    f <- which(dd[[p[2]]] > dd[[p[1]]])
+    out[[length(out) + 1]] <- caso(f, "Recobro mayor que la rotura",
+      paste0(p[2], " = ", num(dd[[p[2]]][f]), " > ", p[1], " = ", num(dd[[p[1]]][f])))
+  }
+  # Borrosidad (cuando existe) mayor que la rotura
+  for (p in list(c("VHC.BT1", "VHC.BT2"), c("VHC.BN1", "VHC.BN2"))) {
+    f <- which(dd[[p[1]]] > 0 & dd[[p[1]]] > dd[[p[2]]])
+    out[[length(out) + 1]] <- caso(f, "Borrosidad mayor que la rotura",
+      paste0(p[1], " = ", num(dd[[p[1]]][f]), " > ", p[2], " = ", num(dd[[p[2]]][f])))
+  }
+  # Adición antes de la edad de la presbicia
+  f <- which(dd$PRE.D > 0 & dd$EDAD < 35)
+  out[[length(out) + 1]] <- caso(f, "Adición antes de los 35 años",
+                                 paste0("PRE.D = ", num(dd$PRE.D[f])))
+  # Valores extremos (no se aplica a variables con RIC = 0)
+  for (v in c(defectos, preds)) {
+    q <- quantile(dd[[v]], c(.25, .75)); r <- diff(q)
+    if (r == 0) next
+    lim <- c(q[1] - 3 * r, q[2] + 3 * r)
+    f <- which(dd[[v]] < lim[1] | dd[[v]] > lim[2])
+    out[[length(out) + 1]] <- caso(f, "Valor extremo (> 3 RIC)",
+      paste0(v, " = ", num(dd[[v]][f]), " (límites ", num(lim[1]), " y ", num(lim[2]), ")"))
+  }
+  bind_rows(out) |> arrange(ID, Criterio)
+}
+
 sexo_edad <- function(dd, unidad) {
   ts <- dd |> count(SEXO) |> mutate(`%` = 100 * n / sum(n))
   te <- dd |> group_by(SEXO) |>
@@ -86,6 +176,17 @@ matriz_cor <- function(dd = NULL, metodo = "pearson", cor_matrix = NULL, titulo 
          label = TRUE, label_size = 2.6, label_round = 2,
          hjust = 0.9, size = 3, layout.exp = 2) +
     labs(title = titulo)
+}
+
+# Matriz de correlaciones entre los defectos (columnas) y las variables independientes (filas).
+# df tiene una fila por pareja; fill es la correlación y lab la etiqueta de cada celda.
+heat <- function(df, fill, lab, x, y, lim = c(-.6, .6), titulo = NULL) {
+  ggplot(df, aes(.data[[x]], factor(.data[[y]], rev(preds)), fill = .data[[fill]])) +
+    geom_tile(colour = "white", linewidth = 1) +
+    geom_text(aes(label = .data[[lab]]), size = 3.2) +
+    scale_fill_gradient2(low = COL_AZUL, mid = COL_GRIS, high = COL_ROJO, midpoint = 0,
+                         limits = lim, oob = scales::squish, name = "r") +
+    labs(x = NULL, y = NULL, title = titulo)
 }
 
 # PCA de las 10 vergencias (se recalcula en cada conjunto de datos)

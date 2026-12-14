@@ -47,6 +47,25 @@ dU |> summarise(across(all_of(unname(presencia)), ~ 100 * mean(.))) |>
 histos(dU, defectos, ncol = 3, bins = 30)
 ```
 
+Diagramas de caja. Los puntos rojos son datos atípicos: valores fuera del intervalo $[Q_1 - 1{,}5\,RIC,\ Q_3 + 1{,}5\,RIC]$ (criterio de Tukey).
+
+```{r}
+#| label: u-defectos-cajas
+#| fig-height: 3.2
+cajas(dU, defectos, ncol = 3)
+tabla_atipicos(dU, defectos, "Datos atípicos de los defectos visuales")
+```
+
+::: {.callout-note collapse="true"}
+## Pacientes con valores atípicos en los defectos visuales
+
+```{r}
+#| label: u-defectos-atipicos-detalle
+atipicos_largo(dU, defectos) |> select(Variable, ID, REVISION, Valor) |>
+  kable(digits = 2, row.names = FALSE)
+```
+:::
+
 ```{r}
 #| label: u-pre-edad
 dU |> mutate(Edad = cut(EDAD, c(0, 30, 35, 40, 45, 50, 100), right = FALSE)) |>
@@ -63,7 +82,48 @@ tabla_desc(dU, preds, "Estadísticos de las variables independientes")
 histos(dU, preds, ncol = 4)
 ```
 
+Diagramas de caja. Los puntos rojos son datos atípicos: valores fuera del intervalo $[Q_1 - 1{,}5\,RIC,\ Q_3 + 1{,}5\,RIC]$ (criterio de Tukey).
+
+```{r}
+#| label: u-indep-cajas
+#| fig-height: 8
+cajas(dU, preds, ncol = 4)
+tabla_atipicos(dU, preds, "Datos atípicos de las variables independientes")
+```
+
+En VHC.BT1, FVL y FVC el rango intercuartílico es 0, porque más de la mitad de los valores son 0. Por eso cualquier valor distinto de 0 aparece como atípico, aunque no sea un valor anómalo.
+
+::: {.callout-note collapse="true"}
+## Pacientes con valores atípicos en las variables independientes
+
+```{r}
+#| label: u-indep-atipicos-detalle
+atipicos_largo(dU, preds) |> select(Variable, ID, REVISION, Valor) |>
+  kable(digits = 2, row.names = FALSE)
+```
 :::
+
+:::
+
+### Casos a revisar por un experto
+
+Que un valor sea atípico según el criterio de Tukey no significa que sea erróneo: la mayoría de los atípicos son valores clínicamente posibles, como miopías altas, adiciones altas en pacientes mayores o amplitudes de acomodación altas en niños. Los siguientes casos sí pueden deberse a errores de registro y conviene que los revise un experto con la ficha clínica:
+
+- **Valor negativo fuera de la escala**: rotura o borrosidad negativa en una vergencia cuya escala empieza en 0.
+- **Rotura igual a 0**: rotura de 0 en las vergencias de lejos.
+- **Recobro mayor que la rotura**: el recobro de una vergencia no puede superar a su rotura.
+- **Borrosidad mayor que la rotura**: la borrosidad, cuando existe, no puede superar a la rotura.
+- **Adición antes de los 35 años**: una adición a esa edad no corresponde a presbicia y puede deberse a otro motivo, como una endotropia acomodativa.
+- **Valor extremo**: valor fuera del intervalo $[Q_1 - 3\,RIC,\ Q_3 + 3\,RIC]$, el doble de amplio que el usado para los atípicos. No se aplica a VHC.BT1, FVL y FVC porque su RIC es 0.
+
+```{r}
+#| label: u-casos-revisar
+casos <- casos_revisar(dU)
+casos |> kable(row.names = FALSE,
+               caption = paste0("Casos a revisar (", n_distinct(casos$ID), " pacientes)"))
+```
+
+Si se confirma que un valor es un error, hay que corregirlo o, si no es posible, marcarlo como faltante. Si es correcto, se mantiene en el análisis.
 
 ## Correlaciones
 
@@ -74,6 +134,7 @@ histos(dU, preds, ncol = 4)
 Correlación de cada variable independiente con cada defecto (valor con signo). Se dan las dos;
 como varias variables son asimétricas y tienen muchos ceros, **Spearman es la de referencia**.
 Son asociaciones brutas, sin ajustar por edad ni sexo. FDR sobre las 48 pruebas de cada método.
+Los intervalos no están corregidos por comparaciones múltiples.
 
 ```{r}
 #| label: u-cor
@@ -81,10 +142,16 @@ cor_tab <- expand.grid(Predictor = preds, Defecto = defectos, stringsAsFactors =
 for (m in c("pearson", "spearman")) {
   res <- t(mapply(function(p, o) {
     ct <- suppressWarnings(cor.test(dU[[p]], dU[[o]], method = m, exact = FALSE))
-    c(ct$estimate, ct$p.value)
+    r <- unname(ct$estimate)
+    # IC 95 %: el de cor.test en Pearson; en Spearman, z de Fisher con el error
+    # estándar de Fieller, Hartley y Pearson (1957), sqrt(1,06 / (n − 3))
+    ic <- if (m == "pearson") ct$conf.int else
+      tanh(atanh(r) + c(-1, 1) * qnorm(.975) * sqrt(1.06 / (nrow(dU) - 3)))
+    c(r, ct$p.value, ic)
   }, cor_tab$Predictor, cor_tab$Defecto))
   cor_tab[[paste0("r_", m)]] <- res[, 1]; cor_tab[[paste0("p_", m)]] <- res[, 2]
   cor_tab[[paste0("pFDR_", m)]] <- p.adjust(res[, 2], "BH")
+  cor_tab[[paste0("ICinf_", m)]] <- res[, 3]; cor_tab[[paste0("ICsup_", m)]] <- res[, 4]
 }
 ```
 
@@ -94,18 +161,18 @@ for (m in c("pearson", "spearman")) {
 
 ```{r}
 #| label: u-cor-spearman
-#| fig-height: 8
-#| fig-width: 9
-matriz_cor(dU[, c(preds, defectos)], "spearman", titulo = "Correlaciones de Spearman")
+#| fig-height: 5.5
+cor_tab |> mutate(etq = paste0(sprintf("%.2f", round(r_spearman, 2) + 0), ifelse(pFDR_spearman < .05, "*", ""))) |>
+  heat("r_spearman", "etq", "Defecto", "Predictor", titulo = "Spearman (* FDR < 0,05)")
 ```
 
 #### Pearson
 
 ```{r}
 #| label: u-cor-pearson
-#| fig-height: 8
-#| fig-width: 9
-matriz_cor(dU[, c(preds, defectos)], "pearson", titulo = "Correlaciones de Pearson")
+#| fig-height: 5.5
+cor_tab |> mutate(etq = paste0(sprintf("%.2f", round(r_pearson, 2) + 0), ifelse(pFDR_pearson < .05, "*", ""))) |>
+  heat("r_pearson", "etq", "Defecto", "Predictor", titulo = "Pearson (* FDR < 0,05)")
 ```
 
 :::
@@ -113,8 +180,12 @@ matriz_cor(dU[, c(preds, defectos)], "pearson", titulo = "Correlaciones de Pears
 ```{r}
 #| label: u-cor-tabla
 cor_tab |> transmute(Defecto = nombre_def[Defecto], Predictor,
-                     `r Pearson` = r_pearson, `p FDR Pearson` = signif(pFDR_pearson, 3),
-                     `rho Spearman` = r_spearman, `p FDR Spearman` = signif(pFDR_spearman, 3),
+                     `r Pearson` = r_pearson,
+                     `IC 95 % Pearson` = sprintf("(%.3f; %.3f)", ICinf_pearson, ICsup_pearson),
+                     `p FDR Pearson` = signif(pFDR_pearson, 3),
+                     `rho Spearman` = r_spearman,
+                     `IC 95 % Spearman` = sprintf("(%.3f; %.3f)", ICinf_spearman, ICsup_spearman),
+                     `p FDR Spearman` = signif(pFDR_spearman, 3),
                      ` ` = ifelse(pFDR_spearman < .05, "*", "")) |>
   kable(digits = 3, caption = "Correlaciones de Pearson y Spearman (última revisión; * FDR Spearman < 0,05)")
 ```
@@ -128,13 +199,11 @@ Correlación entre la **presencia del defecto** (sí/no) y cada variable indepen
   latente (`psych::biserial`); suele ser algo mayor en valor absoluto que la punto-biserial.
 
 Un valor positivo indica que la variable independiente es mayor en quienes tienen el defecto.
-En la matriz, `AMET.SI`, `AST.SI` y `PRE.SI` son las variables de presencia (1 = con defecto), y
-sus correlaciones con las variables independientes son las punto-biseriales.
+La matriz muestra las correlaciones punto-biseriales.
 
 ```{r}
 #| label: u-biserial
-#| fig-height: 8
-#| fig-width: 9
+#| fig-height: 5.5
 bis <- expand.grid(Predictor = preds, Defecto = defectos, stringsAsFactors = FALSE)
 bis[c("r_pb", "p")] <- t(mapply(function(p, o) {
   ct <- cor.test(dU[[p]], dU[[presencia[o]]]); c(ct$estimate, ct$p.value)
@@ -143,8 +212,9 @@ bis$r_b <- mapply(function(p, o) psych::biserial(dU[[p]], dU[[presencia[o]]])[1,
                   bis$Predictor, bis$Defecto)
 bis$p_FDR <- p.adjust(bis$p, "BH")
 bis$Presencia <- paste("Presencia de", tolower(nombre_def[bis$Defecto]))
-matriz_cor(dU[, c(preds, unname(presencia))], "pearson",
-           titulo = "Correlaciones punto-biseriales con la presencia de cada defecto")
+bis |> mutate(etq = paste0(sprintf("%.2f", round(r_pb, 2) + 0), ifelse(p_FDR < .05, "*", ""))) |>
+  heat("r_pb", "etq", "Presencia", "Predictor",
+       titulo = "Correlación punto-biserial (* FDR < 0,05)")
 bis |> transmute(Presencia, Predictor, `r punto-biserial` = r_pb, `r biserial` = r_b,
                  p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
                  ` ` = ifelse(p_FDR < .05, "*", "")) |>
@@ -181,21 +251,101 @@ wil |> transmute(Defecto = nombre_def[Defecto], Predictor,
 
 ::: {.panel-tabset}
 
+### Regresión simple
+
+Regresión lineal de cada defecto sobre **un solo predictor cada vez**, sin ajustar por edad ni sexo. Los defectos son los mismos que en la regresión múltiple: la ametropía con signo, la magnitud del astigmatismo y la presbicia solo en pacientes de 35 años o más. β es el cambio en dioptrías por 1 DT del predictor, y R² es la proporción de la varianza del defecto que explica ese predictor por sí solo. La corrección FDR se aplica a los 16 predictores de cada defecto.
+
+Son asociaciones brutas. Si un efecto es mucho menor en la regresión múltiple, una parte de la asociación se debe a la edad, al sexo o a otros predictores.
+
+```{r}
+#| label: u-rs
+ajusta_lm <- function(dd, y, x) lm(reformulate(c(x, cov_aj), y), data = dd)
+rm_specs <- list(
+  "Ametropía"            = list(y = "AMETROPIA.D", dd = dU),
+  "Astigmatismo |AST|"   = list(y = "AST.ABS",     dd = dU),
+  "Presbicia (≥ 35 años)" = list(y = "PRE.D",      dd = filter(dU, EDAD >= 35)))
+rsU <- bind_rows(lapply(names(rm_specs), function(nm) {
+  s <- rm_specs[[nm]]
+  bind_rows(lapply(x_orig, function(x) {
+    m <- lm(reformulate(x, s$y), data = s$dd)
+    coefs(m, x) |> mutate(R2 = summary(m)$r.squared, n = nobs(m))
+  })) |> formatea("lineal") |> mutate(Modelo = nm)
+}))
+```
+
+```{r}
+#| label: u-rs-tablas
+#| results: asis
+#| fig-height: 6.5
+#| fig-width: 10
+forest(rsU, "β (D) por 1 DT del predictor")
+cat("\n\n")
+for (nm in names(rm_specs)) {
+  rsU |> filter(Modelo == nm) |>
+    transmute(Predictor,
+              `β (IC 95 %)` = sprintf("%.3f (%.3f; %.3f)", Efecto, IC_inf, IC_sup),
+              `R² (%)` = round(100 * R2, 1), p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
+              ` ` = ifelse(p_FDR < .05, "*", "")) |>
+    kable(row.names = FALSE, caption = paste0(nm, " (n = ", first(rsU$n[rsU$Modelo == nm]), ")")) |>
+    cat(sep = "\n", "\n\n")
+}
+```
+
+### Colinealidad
+
+Antes de la regresión múltiple se comprueba si los predictores están tan relacionados entre sí que no se pueden separar sus efectos. La colinealidad no sesga los coeficientes, pero aumenta sus errores estándar y los hace inestables. Se usan tres herramientas:
+
+- **Correlaciones entre los predictores**: una correlación mayor que 0,7 en valor absoluto indica que dos predictores aportan casi la misma información.
+- **Factor de inflación de la varianza (VIF)**: indica cuánto aumenta la varianza de un coeficiente por su relación con el resto de predictores. Un VIF mayor que 5 indica una colinealidad preocupante, y mayor que 10 una colinealidad grave. Se calcula con los mismos predictores y covariables que la regresión múltiple. Para la edad, que entra con un spline de 3 grados de libertad, se da el VIF generalizado elevado a 1/gl, que es comparable con el VIF de un predictor.
+- **Índices de condición**: se calculan a partir de los autovalores de la matriz de correlaciones de los 16 predictores. Un índice entre 10 y 30 indica una colinealidad moderada, y mayor que 30 una colinealidad grave.
+
+```{r}
+#| label: u-colin-matriz
+#| fig-height: 7
+#| fig-width: 8
+matriz_cor(dU[, preds], "pearson", titulo = "Correlaciones de Pearson entre los predictores")
+```
+
+```{r}
+#| label: u-colin
+rp <- cor(dU[, preds])
+pares <- which(upper.tri(rp), arr.ind = TRUE)
+tibble(`Predictor 1` = preds[pares[, 1]], `Predictor 2` = preds[pares[, 2]],
+       r = rp[pares]) |>
+  arrange(desc(abs(r))) |> slice_head(n = 10) |>
+  kable(digits = 3, caption = "Las 10 correlaciones más altas (en valor absoluto) entre los predictores")
+
+vif_modelo <- function(s) {
+  v <- car::vif(ajusta_lm(s$dd, s$y, x_orig))
+  setNames(v[, "GVIF^(1/(2*Df))"]^2, sub("^z_", "", rownames(v)))
+}
+vif_tab <- sapply(rm_specs[c("Ametropía", "Presbicia (≥ 35 años)")], vif_modelo)
+colnames(vif_tab) <- c("Todos los pacientes", "Pacientes ≥ 35 años")
+vif_tab |> as.data.frame() |> tibble::rownames_to_column("Variable") |>
+  kable(digits = 2, caption = "VIF de cada variable en la regresión múltiple")
+
+ev <- eigen(rp, only.values = TRUE)$values
+ic <- sqrt(max(ev) / ev)
+```
+
+El VIF es el mismo para la ametropía y el astigmatismo, porque los dos modelos tienen los mismos pacientes y los mismos predictores; en la presbicia cambia porque solo se incluyen los pacientes de 35 años o más.
+
+- Correlación más alta entre dos predictores: **`r round(max(abs(rp[upper.tri(rp)])), 2)`**.
+- VIF máximo: **`r round(max(vif_tab), 2)`** (`r rownames(vif_tab)[which(vif_tab == max(vif_tab), arr.ind = TRUE)[1, 1]]`).
+- Índice de condición máximo: **`r round(max(ic), 1)`**.
+
+`r if (max(vif_tab) < 5 && max(ic) < 30) "Ningún indicador alcanza los umbrales de colinealidad grave, así que la regresión múltiple se puede estimar con las 16 variables originales. Aun así, como las 10 vergencias están relacionadas entre sí, se repite el análisis con sus componentes principales." else "Algún indicador supera los umbrales de colinealidad, así que los coeficientes de la regresión múltiple con las variables originales deben interpretarse con cautela; el análisis con componentes principales evita este problema."`
+
 ### Componentes principales
 
-PCA de las 10 vergencias en la última revisión de cada paciente. Se retienen
-**`r pcaU$k` componentes** (autovalor > 1).
+PCA de las 10 vergencias en la última revisión de cada paciente. Las componentes principales no están correlacionadas entre sí, así que sustituyen a las vergencias en los modelos sin problemas de colinealidad. Se retienen **`r pcaU$k` componentes** (autovalor > 1).
 
 ```{r}
 #| label: u-pca
 tp <- tabla_pca(pcaU)
 kable(tp$var, digits = 2, caption = "Varianza explicada")
 kable(tp$cargas, digits = 2, caption = "Cargas de las componentes retenidas")
-vU <- car::vif(lm(reformulate(c(preds, "EDAD", "SEXO"), "AMETROPIA.D"), dU))
 ```
-
-VIF máximo con las 16 variables originales: **`r round(max(vU), 2)`** (`r names(which.max(vU))`).
-Un VIF < 5 indica que la colinealidad no impide estimar el modelo con las variables originales.
 
 ### Regresión múltiple
 
@@ -205,11 +355,6 @@ edad y sexo. Ametropía con signo; astigmatismo y presbicia en magnitud (D), pre
 
 ```{r}
 #| label: u-rm
-ajusta_lm <- function(dd, y, x) lm(reformulate(c(x, cov_aj), y), data = dd)
-rm_specs <- list(
-  "Ametropía"            = list(y = "AMETROPIA.D", dd = dU),
-  "Astigmatismo |AST|"   = list(y = "AST.ABS",     dd = dU),
-  "Presbicia (≥ 35 años)" = list(y = "PRE.D",      dd = filter(dU, EDAD >= 35)))
 corre_rm <- function(x) bind_rows(lapply(names(rm_specs), function(nm) {
   s <- rm_specs[[nm]]; m <- ajusta_lm(s$dd, s$y, x)
   formatea(coefs(m, x), "lineal") |>
@@ -231,7 +376,54 @@ bind_rows(rmU_o |> mutate(Predictores = "Originales"), rmU_p |> mutate(Predictor
 #| fig-height: 6.5
 #| fig-width: 10
 forest(rmU_o, "β (D) por 1 DT del predictor")
+cat("\n\n")
 for (nm in names(rm_specs)) cat(tabla_coef(filter(rmU_o, Modelo == nm), nm), sep = "\n", "\n\n")
+```
+
+**Efecto de la edad y el sexo.** Son las covariables de ajuste de los mismos modelos.
+
+- **Sexo**: β es la diferencia media en dioptrías entre hombres y mujeres, con el resto de variables constantes.
+- **Edad**: entra en el modelo con un spline natural de 3 grados de libertad, así que no tiene un único coeficiente. Su efecto se contrasta de forma conjunta con una prueba F, comparando el modelo completo con el mismo modelo sin la edad. R² parcial es la proporción de la varianza que no explican las demás variables y que explica la edad.
+
+```{r}
+#| label: u-rm-edad-sexo
+mods_rm <- lapply(rm_specs, function(s) ajusta_lm(s$dd, s$y, x_orig))
+bind_rows(lapply(names(mods_rm), function(nm) {
+  m <- mods_rm[[nm]]
+  cs <- summary(m)$coefficients["SEXOHombre", ]
+  d1 <- drop1(m, "ns(EDAD, 3)", test = "F")
+  ss_edad <- d1["ns(EDAD, 3)", "Sum of Sq"]
+  tibble(Modelo = nm,
+         `Sexo: β hombre − mujer (IC 95 %)` = sprintf("%.3f (%.3f; %.3f)", cs["Estimate"],
+           cs["Estimate"] - qt(.975, df.residual(m)) * cs["Std. Error"],
+           cs["Estimate"] + qt(.975, df.residual(m)) * cs["Std. Error"]),
+         `p sexo` = formatC(cs["Pr(>|t|)"], format = "g", digits = 3),
+         `Edad: F (3 gl)` = d1["ns(EDAD, 3)", "F value"],
+         `p edad` = formatC(d1["ns(EDAD, 3)", "Pr(>F)"], format = "g", digits = 3),
+         `R² parcial edad (%)` = 100 * ss_edad / (ss_edad + deviance(m)))
+})) |> kable(digits = 2, caption = "Efecto de la edad y el sexo en la regresión múltiple")
+```
+
+El gráfico muestra el valor predicho del defecto según la edad, con su intervalo de confianza del 95 %, en una mujer con el resto de variables en su valor medio. Para un hombre la curva es la misma desplazada en la diferencia por sexo de la tabla.
+
+```{r}
+#| label: u-rm-edad-grafico
+#| fig-height: 3.5
+#| fig-width: 10
+bind_rows(lapply(names(mods_rm), function(nm) {
+  m <- mods_rm[[nm]]; dd <- rm_specs[[nm]]$dd
+  nd <- data.frame(EDAD = seq(min(dd$EDAD), max(dd$EDAD), length.out = 100),
+                   SEXO = factor("Mujer", levels = levels(dd$SEXO)))
+  for (x in x_orig) nd[[x]] <- 0
+  pr <- predict(m, nd, interval = "confidence")
+  cbind(nd[, c("EDAD", "SEXO")], pr, Modelo = nm)
+})) |>
+  mutate(Modelo = factor(Modelo, names(mods_rm))) |>
+  ggplot(aes(EDAD, fit)) +
+  geom_ribbon(aes(ymin = lwr, ymax = upr), fill = COL_AZUL, alpha = .2) +
+  geom_line(colour = COL_AZUL, linewidth = .8) +
+  facet_wrap(~ Modelo, scales = "free", nrow = 1) +
+  labs(x = "Edad (años)", y = "Valor predicho (D)")
 ```
 
 #### Componentes principales
@@ -242,6 +434,7 @@ for (nm in names(rm_specs)) cat(tabla_coef(filter(rmU_o, Modelo == nm), nm), sep
 #| fig-height: 4.5
 #| fig-width: 10
 forest(rmU_p, "β (D) por 1 DT del predictor")
+cat("\n\n")
 for (nm in names(rm_specs)) cat(tabla_coef(filter(rmU_p, Modelo == nm), nm), sep = "\n", "\n\n")
 ```
 
@@ -284,6 +477,7 @@ dpU_o |> distinct(Modelo, n) |> kable(caption = "Observaciones en cada parte")
 #| fig-height: 6.5
 #| fig-width: 12
 forest(dpU_o, "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+cat("\n\n")
 for (nm in names(specsU)) cat(tabla_coef(filter(dpU_o, Modelo == nm), nm), sep = "\n", "\n\n")
 ```
 
@@ -295,6 +489,7 @@ for (nm in names(specsU)) cat(tabla_coef(filter(dpU_o, Modelo == nm), nm), sep =
 #| fig-height: 4.5
 #| fig-width: 12
 forest(dpU_p, "OR (presencia) o razón de medias (magnitud) por 1 DT, escala logarítmica", log = TRUE)
+cat("\n\n")
 for (nm in names(specsU)) cat(tabla_coef(filter(dpU_p, Modelo == nm), nm), sep = "\n", "\n\n")
 ```
 
@@ -306,7 +501,7 @@ for (nm in names(specsU)) cat(tabla_coef(filter(dpU_p, Modelo == nm), nm), sep =
 #| label: guardar-resultados
 #| include: false
 dir.create(dir_resultados, showWarnings = FALSE)
-saveRDS(list(cor_tab = cor_tab, bis = bis, wil = wil, rmU_o = rmU_o, rmU_p = rmU_p,
+saveRDS(list(cor_tab = cor_tab, bis = bis, wil = wil, rsU = rsU, rmU_o = rmU_o, rmU_p = rmU_p,
              dpU_o = dpU_o, dpU_p = dpU_p),
         file.path(dir_resultados, "sin-medidas-repetidas.rds"))
 ```

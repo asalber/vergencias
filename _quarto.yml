@@ -15,10 +15,11 @@ website:
     background: primary
     search: true
     left:
-      - index.qmd
-      - datos-metodos.qmd
+      - datos.qmd
+      - metodos.qmd
       - analisis-sin-medidas-repetidas.qmd
       - analisis-medidas-repetidas.qmd
+      - analisis-sensibilidad.qmd
       - resumen.qmd
 
 format:

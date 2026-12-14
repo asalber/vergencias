@@ -1,0 +1,100 @@
+---
+title: Datos
+lang: es
+---
+
+```{r libraries}
+#| results: hide
+# Carga de paquetes
+.packages <- c("knitr", "tidyverse", "DT", "kableExtra")
+.installed <- .packages %in% installed.packages()
+if (length(.packages[!.installed])>0) install.packages(.packages[!.installed])
+lapply(.packages, library, character.only=T)
+```
+
+<!-- Carga de datos -->
+```{r carga datos}
+var <- read_csv("data/variables.csv")
+df <- read_csv("data/datos.csv")
+```
+
+Todos los datos de la muestra analizada provienen de las revisiones optométricas de un grupo de pacientes que han acudido a una misma clínica durante varios años.
+
+## Tamaño muestral
+
+### Número de pacientes: `r length(unique(df$ID))`
+
+### Número de pacientes por sexo
+
+```{r pacientes por sexo}
+df |>
+  distinct(ID, SEXO) |>
+  mutate(SEXO = recode(SEXO, H = "Hombres", M = "Mujeres")) |>
+  count(SEXO, name = "Pacientes") |>
+  mutate(Porcentaje = round(100 * Pacientes / sum(Pacientes), 1)) |>
+  kable(col.names = c("Sexo", "Pacientes", "Porcentaje (%)")) |>
+  kable_styling(full_width = F)
+```
+
+### Edad
+
+La edad de los pacientes en las revisiones está entre `r min(df$EDAD)` y `r max(df$EDAD)` años, con una media de `r round(mean(df$EDAD), 1)` años.
+
+### Número total de revisiones: `r nrow(df)`
+
+### Número de revisiones por paciente
+
+```{r revisiones por paciente}
+df |>
+  group_by(ID) |>
+  summarise(n = n()) |>
+  datatable(rownames = F, escape=F, class = 'display', options = list(pageLength = 10, dom="ltip", language = list(url = 'http://cdn.datatables.net/plug-ins/1.10.11/i18n/Spanish.json')))
+```
+
+
+
+## Variables
+
+Las variables del estudio provienen de revisiones optométricas completas, incluyendo la medición de la agudeza visual, la refracción, la acomodación y las vergencias.
+
+```{r variables}
+datatable(var, rownames = F, escape=F, class = 'display', options = list(pageLength = 10, dom="ltip", language = list(url = 'http://cdn.datatables.net/plug-ins/1.10.11/i18n/Spanish.json')))
+```
+
+## Decisiones de diseño
+
+Antes de los análisis se han tomado las siguientes decisiones sobre los datos y las variables del estudio.
+
+### Defectos visuales
+
+- **Ametropía en lugar de miopía e hipermetropía**: la miopía y la hipermetropía se han fusionado en una única variable, la ametropía. Los valores negativos indican miopía y los positivos hipermetropía. Así se evita tratar como variables distintas los dos extremos de una misma escala.
+
+- **Codificación de cada defecto**: los defectos visuales tienen muchos ceros, así que se analizan en dos partes, la presencia del defecto y su magnitud cuando está presente.
+  - **Ametropía**: está presente cuando el valor es distinto de 0, y su magnitud es el valor absoluto.
+  - **Astigmatismo**: está presente cuando el valor es menor que 0.
+  - **Presbicia**: está presente cuando el valor es mayor que 0.
+
+### Selección de variables
+
+- **Solo el ojo derecho**: se analizan únicamente los defectos visuales y la amplitud de acomodación del ojo derecho (AMETROPIA.D, AST.D, PRE.D y AAOD). Hay dos motivos:
+  - Los defectos de ambos ojos están muy correlacionados.
+  - La mayoría de las variables independientes (vergencias y forias) son binoculares.
+
+  Por eso el ojo izquierdo aporta información casi redundante. Incluirlo duplicaba el número de contrastes, y con ello la penalización por comparaciones múltiples, sin aportar asociaciones nuevas. Se comparó el análisis con los dos ojos, con solo el ojo derecho y con la media de ambos ojos, y en ningún caso aumentaba el número de asociaciones significativas.
+
+- **Variables con muchos ceros**: VHC.BT1 y VHC.BN1 valen 0 en el 81% y el 70% de las revisiones, respectivamente, y FVL y FVC en alrededor de dos tercios (en las forias el 0 corresponde a la ortoforia, el valor de referencia). Se mantienen todas en el análisis, aunque con tan poca variabilidad es difícil detectar asociaciones de VHC.BT1 y VHC.BN1 con los defectos visuales.
+
+- **Variables de Hofstetter**: se excluyen el valor de la amplitud de acomodación según la fórmula de Hofstetter y su diferencia con la amplitud medida (Dif.AAOD.hofstetter y Dif.AAOI.hofstetter). La fórmula de Hofstetter solo depende de la edad, así que estas variables no son medidas propias del paciente: son la amplitud medida corregida por la edad. Además, la edad ya se incorpora como covariable en los análisis ajustados.
+
+Con estas decisiones el estudio incluye 3 variables dependientes (AMETROPIA.D, AST.D y PRE.D) y 16 independientes:
+
+- 10 vergencias: VHL.BT1, VHL.BT2, VHL.BN1, VHL.BN2, VHC.BT1, VHC.BT2, VHC.BT3, VHC.BN1, VHC.BN2 y VHC.BN3.
+- 3 forias: FVL, FVC y FLC.
+- ACA, CCF y AAOD.
+
+
+
+
+
+ 
+ 

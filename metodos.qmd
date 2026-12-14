@@ -1,0 +1,50 @@
+---
+title: "Métodos"
+lang: es
+execute:
+  cache: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("analisis-comun.R")
+```
+
+Se plantean dos tipos de estudios, uno sin medidas repetidas, tomando la última revisión de cada paciente, y otro con medidas repetidas, tomando todas las revisiones de cada paciente. 
+
+## Análisis sin medidas repetidas
+
+En este análisis se considera únicamente la última revisión de cada paciente, lo que permite evaluar la asociación entre las variables de interés y los resultados de la revisión más reciente.
+
+### Análisis descriptivo
+
+Se realiza un análisis exploratorio de los datos incluyendo las variables sociodemográficas (sexo y edad), las variables respuesta (defectos visuales) y las variables independientes (vergencias, forias, ACA, CCF y AAOD). El análisis descriptivo incluye:
+
+- Medidas descriptivas para variables continuas: medias, desviaciones estándar, cuartiles, coeficiente de asimetría y de apuntamiento.
+- Medidas descriptivas para variables categóricas: frecuencias y porcentajes.
+- Gráficos de distribución de frecuencias de las variables continuas (histogramas y diagramas de caja)
+- Identificación de valores atípicos.
+
+### Asociaciones
+
+- Se realiza un análisis de correlación entre las variables independientes y las variables respuesta utilizando el coeficiente de correlación de Pearson y de Spearman.
+
+- Se realiza un análisis de correlación biserial entre las variables respuesta dicotomizadas (presencia o ausencia del defecto) y las variables independientes.
+
+- Se realiza también un test de Wilcoxon para comparar las distribuciones de las variables independientes entre los grupos con y sin defecto visual.
+
+### Modelos de regresión
+
+Se ajustan modelos de regresión lineal para evaluar la asociación entre las variables independientes y las variables respuesta. Se consideran los siguientes tipos de modelos:
+
+- Modelos de regresión simple con un solo predictor.
+- Modelo de regresión múltiple con penalización Lasso con todos los predictores incluidos, ajustando por edad y sexo.
+- Modelos en dos partes (hurdle): primero se ajusta un modelo de regresión logística para predecir la presencia o ausencia del defecto visual, y luego se ajusta un modelo de regresión lineal para predecir la magnitud del defecto visual en los pacientes que presentan el defecto.
+
+Previamente se realiza un análisis de colinealidad entre los predictores para evitar problemas de multicolinealidad en los modelos de regresión múltiple. En caso de colinealidad, se realiza la regresión múltiple sobre los componentes principales de las variables independientes.
+
+Los predictores se estandarizan, de modo que los efectos se expresan **por 1 desviación típica**.
+Los p-valores se corrigen dentro de cada modelo por Holm y por FDR (Benjamini-Hochberg); se marca con * lo significativo con FDR < 0,05.
+
+Los modelos de presbicia se restringen a edad ≥ 35, ya que apenas hay pacientes con presbicia por debajo de esa edad. 

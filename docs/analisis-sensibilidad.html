@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Datos y métodos – Vergencias</title>
+<title>Análisis de sensibilidad – Vergencias</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -73,8 +73,6 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Buscar"
   }
 }</script>
-<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
-<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
 
 
 </head>
@@ -257,12 +255,12 @@ ul.task-list li input[type="checkbox"] {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link" href="./index.html"> 
-<span class="menu-text">Introducción</span></a>
+    <a class="nav-link" href="./datos.html"> 
+<span class="menu-text">Datos</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./datos-metodos.html" aria-current="page"> 
-<span class="menu-text">Datos y métodos</span></a>
+    <a class="nav-link" href="./metodos.html"> 
+<span class="menu-text">Métodos</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./analisis-sin-medidas-repetidas.html"> 
@@ -271,6 +269,10 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./analisis-medidas-repetidas.html"> 
 <span class="menu-text">Análisis con medidas repetidas</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./analisis-sensibilidad.html" aria-current="page"> 
+<span class="menu-text">Análisis de sensibilidad</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./resumen.html"> 
@@ -293,8 +295,19 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#observaciones-influyentes" id="toc-observaciones-influyentes" class="nav-link active" data-scroll-target="#observaciones-influyentes">Observaciones influyentes</a></li>
+  <li><a href="#escenarios-de-sensibilidad" id="toc-escenarios-de-sensibilidad" class="nav-link" data-scroll-target="#escenarios-de-sensibilidad">Escenarios de sensibilidad</a>
+  <ul class="collapse">
+  <li><a href="#asociaciones-significativas" id="toc-asociaciones-significativas" class="nav-link" data-scroll-target="#asociaciones-significativas">Asociaciones significativas</a></li>
+  <li><a href="#efectos-en-cada-escenario" id="toc-efectos-en-cada-escenario" class="nav-link" data-scroll-target="#efectos-en-cada-escenario">Efectos en cada escenario</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -302,7 +315,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Datos y métodos</h1>
+<h1 class="title">Análisis de sensibilidad</h1>
 </div>
 
 
@@ -319,51 +332,493 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><strong>Objetivo.</strong> Estudiar la asociación de las vergencias, las forias y otras medidas binoculares (ACA, CCF y AAOD) con tres defectos del <strong>ojo derecho</strong>: ametropía (<code>AMETROPIA.D</code>), astigmatismo (<code>AST.D</code>) y presbicia (<code>PRE.D</code>).</p>
-<p><strong>Datos.</strong> Cada fila del fichero es una revisión e incluye las medidas de ambos ojos; solo se usan las del ojo derecho (<code>.D</code>, <code>AAOD</code>). Las columnas <code>OJO</code> y <code>REVISION</code> no se usan. El paciente se identifica con iniciales + fecha de nacimiento; se eliminaron 3 revisiones duplicadas (mismo paciente y fecha) y 10 con datos ausentes.</p>
-<table class="caption-top table">
+<p>Este análisis comprueba si los datos atípicos y las observaciones influyentes cambian los resultados de los modelos del <a href="./analisis-sin-medidas-repetidas.html">análisis sin medidas repetidas</a>. Se usa la misma muestra: la última revisión de cada paciente (<strong>302 pacientes</strong>), y los mismos modelos con las 16 variables independientes originales, ajustados por edad y sexo:</p>
+<ul>
+<li><strong>Regresión múltiple</strong> de la ametropía, la magnitud del astigmatismo y la presbicia (≥ 35 años).</li>
+<li><strong>Modelos en dos partes</strong>: presencia del defecto (regresión logística) y magnitud cuando está presente (regresión Gamma).</li>
+</ul>
+<section id="observaciones-influyentes" class="level2">
+<h2 class="anchored" data-anchor-id="observaciones-influyentes">Observaciones influyentes</h2>
+<p>Una observación es <strong>influyente</strong> si, al eliminarla, los coeficientes del modelo cambian de forma apreciable. Se mide con la <strong>distancia de Cook</strong>, y se considera influyente una observación con distancia mayor que 4/<em>n</em>, siendo <em>n</em> el número de observaciones del modelo. Es un umbral orientativo y deliberadamente estricto: suele marcar alrededor del 5 % de las observaciones.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Observaciones influyentes en cada modelo (Cook &gt; 4/n)</caption>
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 32%">
+<col style="width: 4%">
+<col style="width: 7%">
+<col style="width: 13%">
+<col style="width: 6%">
+<col style="width: 13%">
+<col style="width: 21%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Conjunto</th>
-<th>Revisiones</th>
-<th>Pacientes</th>
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">Umbral</th>
+<th style="text-align: right;">Influyentes</th>
+<th style="text-align: right;">%</th>
+<th style="text-align: right;">Cook máxima</th>
+<th style="text-align: right;">ID con Cook máxima</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Sin medidas repetidas</strong> (última revisión de cada paciente, por <code>FECHA.REVISION</code>)</td>
-<td>302</td>
-<td>302</td>
+<td style="text-align: left;">Ametropía</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">8.61</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: right;">28</td>
 </tr>
 <tr class="even">
-<td><strong>Con medidas repetidas</strong> (todas las revisiones)</td>
-<td>793</td>
-<td>302</td>
+<td style="text-align: left;">Astigmatismo |AST|</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">5.63</td>
+<td style="text-align: right;">0.120</td>
+<td style="text-align: right;">102</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Presbicia (≥ 35 años)</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5.51</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ametropía: presencia</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">6.95</td>
+<td style="text-align: right;">0.153</td>
+<td style="text-align: right;">129</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ametropía: magnitud</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">5.53</td>
+<td style="text-align: right;">0.123</td>
+<td style="text-align: right;">39</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Astigmatismo: presencia</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">4.30</td>
+<td style="text-align: right;">0.082</td>
+<td style="text-align: right;">55</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Astigmatismo: magnitud</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">6.96</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: right;">261</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Presbicia: presencia</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">0.031</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">16.54</td>
+<td style="text-align: right;">0.604</td>
+<td style="text-align: right;">303</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Presbicia: magnitud</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">0.044</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5.50</td>
+<td style="text-align: right;">0.332</td>
+<td style="text-align: right;">72</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Variables.</strong></p>
-<ul>
-<li>Dependientes: <code>AMETROPIA.D</code> (con signo: − miopía, + hipermetropía), <code>AST.D</code> (cilindro ≤ 0) y <code>PRE.D</code> (adición ≥ 0). En los modelos se usan la <strong>magnitud</strong> del astigmatismo (<code>|AST.D|</code>) y de la presbicia, y la ametropía con su signo en los modelos lineales.</li>
-<li><strong>Presencia de defecto</strong>: ametropía ≠ 0, astigmatismo ≠ 0, presbicia &gt; 0.</li>
-<li>Vergencias (10): <code>VHL.BT1</code>, <code>VHL.BT2</code>, <code>VHL.BN1</code>, <code>VHL.BN2</code>, <code>VHC.BT1</code>, <code>VHC.BT2</code>, <code>VHC.BT3</code>, <code>VHC.BN1</code>, <code>VHC.BN2</code>, <code>VHC.BN3</code>.</li>
-<li>Forias (3): <code>FVL</code>, <code>FVC</code>, <code>FLC</code>. Otras (3): <code>ACA</code>, <code>CCF</code>, <code>AAOD</code>.</li>
-<li>Ajuste en todos los modelos: edad (spline natural de 3 g.l.) y sexo.</li>
-</ul>
-<p><strong>Modelos.</strong> De más sencillo a más complejo, y cada uno con dos conjuntos de predictores:</p>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analisis-sensibilidad_files/figure-html/cook-grafico-1.png" class="img-fluid figure-img" width="1100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Pacientes que son influyentes en 3 o más modelos:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 2%">
+<col style="width: 5%">
+<col style="width: 8%">
+<col style="width: 82%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">ID</th>
+<th style="text-align: right;">REVISION</th>
+<th style="text-align: right;">Nº de modelos</th>
+<th style="text-align: left;">Modelos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Ametropía; Astigmatismo |AST|; Presbicia (≥ 35 años); Ametropía: magnitud; Astigmatismo: presencia; Presbicia: presencia</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Ametropía; Ametropía: presencia; Ametropía: magnitud; Astigmatismo: presencia; Astigmatismo: magnitud</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Ametropía; Presbicia (≥ 35 años); Presbicia: presencia; Presbicia: magnitud</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Ametropía; Astigmatismo |AST|; Ametropía: magnitud; Astigmatismo: presencia</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Ametropía; Presbicia (≥ 35 años); Ametropía: magnitud; Presbicia: magnitud</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">261</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Ametropía; Astigmatismo |AST|; Ametropía: magnitud; Astigmatismo: magnitud</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">303</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Ametropía; Ametropía: presencia; Ametropía: magnitud; Presbicia: presencia</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Ametropía; Astigmatismo |AST|; Astigmatismo: presencia</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Astigmatismo |AST|; Ametropía: presencia; Astigmatismo: magnitud</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Ametropía; Astigmatismo |AST|; Astigmatismo: presencia</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">292</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Presbicia (≥ 35 años); Ametropía: presencia; Presbicia: magnitud</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="escenarios-de-sensibilidad" class="level2">
+<h2 class="anchored" data-anchor-id="escenarios-de-sensibilidad">Escenarios de sensibilidad</h2>
+<p>Se repiten todos los modelos en cuatro escenarios y se comparan los resultados:</p>
 <ol type="1">
-<li><strong>Variables originales</strong>: las 16 variables independientes a la vez.</li>
-<li><strong>Componentes principales</strong>: las 10 vergencias se resumen en sus componentes principales con autovalor &gt; 1 (criterio de Kaiser); las forias, ACA, CCF y AAOD entran tal cual.</li>
+<li><p><strong>Original</strong>: los datos tal cual, como en el análisis sin medidas repetidas.</p></li>
+<li><p><strong>Sin casos a revisar</strong>: se excluyen los 26 pacientes con algún valor dudoso (ver <em>Casos a revisar por un experto</em> en el <a href="./analisis-sin-medidas-repetidas.html">análisis sin medidas repetidas</a>).</p></li>
+<li><p><strong>Winsorizado</strong>: en cada variable independiente, los valores por debajo del percentil 1 se sustituyen por el percentil 1, y los valores por encima del percentil 99 por el percentil 99. Así se limita el peso de los valores extremos sin eliminar pacientes.</p></li>
+<li><p><strong>Sin influyentes</strong>: cada modelo se ajusta de nuevo sin sus propias observaciones influyentes (Cook &gt; 4/<em>n</em>).</p>
+<p>Este escenario tiende a dar más asociaciones significativas que el original: al quitar las observaciones que peor se ajustan al modelo, disminuye la variabilidad residual y los intervalos se estrechan. Por eso, una asociación que solo aparece en este escenario no es una prueba de que exista; lo relevante es si las asociaciones del escenario original se mantienen.</p></li>
 </ol>
-<p>Los predictores se estandarizan, de modo que los efectos se expresan <strong>por 1 desviación típica</strong>. Los p-valores se corrigen dentro de cada modelo por Holm y por FDR (Benjamini-Hochberg); se marca con * lo significativo con FDR &lt; 0,05.</p>
-<p><strong>Presbicia.</strong> Prácticamente no aparece antes de los 35 años y casi todos la tienen a partir de los 45 (ver descriptivos), así que <strong>los modelos de presbicia se restringen a edad ≥ 35</strong>, donde hay variabilidad que explicar más allá de la edad.</p>
+<p>En todos los escenarios las variables independientes se estandarizan con la media y la DT de los datos originales, así que los efectos son comparables entre escenarios: siempre se refieren a un aumento de 1 DT original. La corrección FDR se aplica, como en el análisis principal, a los 16 coeficientes de cada modelo.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Número de observaciones de cada modelo en cada escenario</caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 10%">
+<col style="width: 23%">
+<col style="width: 13%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">Original</th>
+<th style="text-align: right;">Sin casos a revisar</th>
+<th style="text-align: right;">Winsorizado</th>
+<th style="text-align: right;">Sin influyentes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ametropía</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">276</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Astigmatismo |AST|</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">285</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Presbicia (≥ 35 años)</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ametropía: presencia</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">281</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ametropía: magnitud</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">235</td>
+<td style="text-align: right;">222</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Astigmatismo: presencia</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">289</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Astigmatismo: magnitud</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">143</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">147</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Presbicia: presencia</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">106</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Presbicia: magnitud</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">86</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="asociaciones-significativas" class="level3">
+<h3 class="anchored" data-anchor-id="asociaciones-significativas">Asociaciones significativas</h3>
+<p>La tabla muestra las asociaciones significativas (FDR &lt; 0,05) en al menos un escenario. Cada celda indica el efecto y, con un asterisco, si es significativo en ese escenario. El efecto es β en la regresión múltiple, la OR en la presencia y la razón de medias en la magnitud.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Efectos en cada escenario (* FDR &lt; 0,05)</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 9%">
+<col style="width: 14%">
+<col style="width: 8%">
+<col style="width: 18%">
+<col style="width: 11%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: left;">Predictor</th>
+<th style="text-align: left;">Medida</th>
+<th style="text-align: left;">Original</th>
+<th style="text-align: left;">Sin casos a revisar</th>
+<th style="text-align: left;">Winsorizado</th>
+<th style="text-align: left;">Sin influyentes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ametropía</td>
+<td style="text-align: left;">CCF</td>
+<td style="text-align: left;">β</td>
+<td style="text-align: left;">0.544</td>
+<td style="text-align: left;">0.409</td>
+<td style="text-align: left;">0.587</td>
+<td style="text-align: left;">0.377 *</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ametropía</td>
+<td style="text-align: left;">VHC.BT1</td>
+<td style="text-align: left;">β</td>
+<td style="text-align: left;">0.371</td>
+<td style="text-align: left;">0.370</td>
+<td style="text-align: left;">0.384</td>
+<td style="text-align: left;">0.396 *</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ametropía</td>
+<td style="text-align: left;">VHC.BT3</td>
+<td style="text-align: left;">β</td>
+<td style="text-align: left;">-0.496</td>
+<td style="text-align: left;">-0.355</td>
+<td style="text-align: left;">-0.585</td>
+<td style="text-align: left;">-0.456 *</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Presbicia (≥ 35 años)</td>
+<td style="text-align: left;">CCF</td>
+<td style="text-align: left;">β</td>
+<td style="text-align: left;">0.283 *</td>
+<td style="text-align: left;">0.322 *</td>
+<td style="text-align: left;">0.309 *</td>
+<td style="text-align: left;">0.382 *</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ametropía: magnitud</td>
+<td style="text-align: left;">VHC.BT3</td>
+<td style="text-align: left;">Razón de medias</td>
+<td style="text-align: left;">1.180</td>
+<td style="text-align: left;">1.216</td>
+<td style="text-align: left;">1.197</td>
+<td style="text-align: left;">1.362 *</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Astigmatismo: presencia</td>
+<td style="text-align: left;">FVC</td>
+<td style="text-align: left;">OR</td>
+<td style="text-align: left;">0.821</td>
+<td style="text-align: left;">0.837</td>
+<td style="text-align: left;">0.769</td>
+<td style="text-align: left;">0.579 *</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Presbicia: magnitud</td>
+<td style="text-align: left;">CCF</td>
+<td style="text-align: left;">Razón de medias</td>
+<td style="text-align: left;">1.281 *</td>
+<td style="text-align: left;">1.455 *</td>
+<td style="text-align: left;">1.285 *</td>
+<td style="text-align: left;">1.329 *</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Comparación con el escenario original (2 asociaciones significativas en el original)</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 7%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Escenario</th>
+<th style="text-align: right;">Significativas</th>
+<th style="text-align: right;">Se mantienen</th>
+<th style="text-align: right;">Se pierden</th>
+<th style="text-align: right;">Nuevas</th>
+<th style="text-align: right;">Mismo signo que el original (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sin casos a revisar</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">84.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Winsorizado</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">96.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sin influyentes</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">85.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="efectos-en-cada-escenario" class="level3">
+<h3 class="anchored" data-anchor-id="efectos-en-cada-escenario">Efectos en cada escenario</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analisis-sensibilidad_files/figure-html/forest-sensibilidad-rm-1.png" class="img-fluid figure-img" width="1210"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analisis-sensibilidad_files/figure-html/forest-sensibilidad-2p-1.png" class="img-fluid figure-img" width="1210"></p>
+</figure>
+</div>
+</div>
+</div>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
