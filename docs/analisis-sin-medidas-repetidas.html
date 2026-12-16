@@ -4950,19 +4950,61 @@ window.Quarto = {
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">Regresión simple</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Colinealidad</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-3" role="tab" aria-controls="tabset-6-3" aria-selected="false" href="">Componentes principales</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-4" role="tab" aria-controls="tabset-6-4" aria-selected="false" href="">Regresión múltiple</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-5" role="tab" aria-controls="tabset-6-5" aria-selected="false" href="">Modelos en dos partes</a></li></ul>
 <div class="tab-content">
 <div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
-<p>Regresión lineal de cada defecto sobre <strong>un solo predictor cada vez</strong>, sin ajustar por edad ni sexo. Los defectos son los mismos que en la regresión múltiple: la ametropía con signo, la magnitud del astigmatismo y la presbicia solo en pacientes de 35 años o más. β es el cambio en dioptrías por 1 DT del predictor, y R² es la proporción de la varianza del defecto que explica ese predictor por sí solo. La corrección FDR se aplica a los 16 predictores de cada defecto.</p>
-<p>Son asociaciones brutas. Si un efecto es mucho menor en la regresión múltiple, una parte de la asociación se debe a la edad, al sexo o a otros predictores.</p>
+<p>Regresión lineal de cada defecto sobre <strong>un solo predictor cada vez</strong>. Los defectos son los mismos que en la regresión múltiple: la ametropía con signo, la magnitud del astigmatismo y la presbicia solo en pacientes de 35 años o más. Cada modelo se ajusta de dos formas:</p>
+<ul>
+<li><strong>Sin edad</strong>: solo el predictor. Es la asociación bruta.</li>
+<li><strong>Con edad</strong>: el predictor y la edad (spline natural de 3 gl, como en la regresión múltiple), sin el sexo. Permite ver cuánto de la asociación se debe a la edad, y es el equivalente de la regresión simple con edad del análisis con medidas repetidas.</li>
+</ul>
+<p>β es el cambio en dioptrías por 1 DT del predictor. R² es la proporción de la varianza del defecto que explica el predictor por sí solo, y ΔR² la que explica además de la edad (R² del modelo con edad menos R² del modelo con solo la edad). La corrección FDR se aplica a los 16 predictores de cada defecto, por separado sin y con edad.</p>
+<p>Si un efecto es mucho menor con la edad o en la regresión múltiple, una parte de la asociación se debe a la edad, al sexo o a otros predictores.</p>
 <p><img src="analisis-sin-medidas-repetidas_files/figure-html/u-rs-tablas-1.png" class="img-fluid" width="1100"></p>
 <table class="caption-top table">
-<caption>Ametropía (n = 302)</caption>
+<caption>Número de predictores significativos (FDR &lt; 0,05) de los 16</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">Sin edad</th>
+<th style="text-align: right;">Con edad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ametropía</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Astigmatismo |AST|</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Presbicia (≥ 35 años)</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Ametropía (n = 302; * FDR &lt; 0,05)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 23%">
+<col style="width: 6%">
+<col style="width: 14%">
+<col style="width: 23%">
+<col style="width: 7%">
+<col style="width: 14%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Predictor</th>
-<th style="text-align: left;">β (IC 95 %)</th>
+<th style="text-align: left;">β sin edad (IC 95 %)</th>
 <th style="text-align: right;">R² (%)</th>
-<th style="text-align: right;">p</th>
-<th style="text-align: right;">p FDR</th>
-<th style="text-align: left;"></th>
+<th style="text-align: right;">p FDR sin edad</th>
+<th style="text-align: left;">β con edad (IC 95 %)</th>
+<th style="text-align: right;">ΔR² (%)</th>
+<th style="text-align: right;">p FDR con edad</th>
 </tr>
 </thead>
 <tbody>
@@ -4970,142 +5012,168 @@ window.Quarto = {
 <td style="text-align: left;">VHL.BT1</td>
 <td style="text-align: left;">-0.282 (-0.590; 0.026)</td>
 <td style="text-align: right;">1.1</td>
-<td style="text-align: right;">0.074</td>
 <td style="text-align: right;">0.098</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.272 (-0.570; 0.025)</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.118</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BT2</td>
 <td style="text-align: left;">-0.366 (-0.673; -0.059)</td>
 <td style="text-align: right;">1.8</td>
-<td style="text-align: right;">0.020</td>
 <td style="text-align: right;">0.064</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.282 (-0.582; 0.019)</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.118</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHL.BN1</td>
 <td style="text-align: left;">-0.311 (-0.619; -0.003)</td>
 <td style="text-align: right;">1.3</td>
-<td style="text-align: right;">0.048</td>
 <td style="text-align: right;">0.086</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.334 (-0.630; -0.037)</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.057</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BN2</td>
-<td style="text-align: left;">-0.585 (-0.888; -0.282)</td>
+<td style="text-align: left;">-0.585 (-0.888; -0.282)*</td>
 <td style="text-align: right;">4.6</td>
-<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0.001</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">-0.532 (-0.825; -0.238)*</td>
+<td style="text-align: right;">3.7</td>
+<td style="text-align: right;">0.004</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BT1</td>
 <td style="text-align: left;">0.115 (-0.194; 0.425)</td>
 <td style="text-align: right;">0.2</td>
-<td style="text-align: right;">0.465</td>
 <td style="text-align: right;">0.532</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.233 (-0.069; 0.534)</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">0.191</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BT2</td>
 <td style="text-align: left;">-0.339 (-0.647; -0.032)</td>
 <td style="text-align: right;">1.5</td>
-<td style="text-align: right;">0.031</td>
 <td style="text-align: right;">0.083</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.220 (-0.524; 0.084)</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.209</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: left;">-0.484 (-0.789; -0.180)</td>
+<td style="text-align: left;">-0.484 (-0.789; -0.180)*</td>
 <td style="text-align: right;">3.1</td>
-<td style="text-align: right;">0.002</td>
 <td style="text-align: right;">0.011</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">-0.408 (-0.727; -0.090)*</td>
+<td style="text-align: right;">1.9</td>
+<td style="text-align: right;">0.033</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BN1</td>
 <td style="text-align: left;">-0.026 (-0.336; 0.284)</td>
 <td style="text-align: right;">0.0</td>
-<td style="text-align: right;">0.869</td>
 <td style="text-align: right;">0.927</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.076 (-0.225; 0.377)</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.621</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BN2</td>
 <td style="text-align: left;">-0.293 (-0.601; 0.015)</td>
 <td style="text-align: right;">1.1</td>
-<td style="text-align: right;">0.063</td>
 <td style="text-align: right;">0.098</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.356 (-0.654; -0.058)*</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">0.046</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BN3</td>
 <td style="text-align: left;">-0.326 (-0.633; -0.018)</td>
 <td style="text-align: right;">1.4</td>
-<td style="text-align: right;">0.039</td>
 <td style="text-align: right;">0.083</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.524 (-0.831; -0.217)*</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">0.004</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FVL</td>
-<td style="text-align: left;">-0.443 (-0.749; -0.138)</td>
+<td style="text-align: left;">-0.443 (-0.749; -0.138)*</td>
 <td style="text-align: right;">2.6</td>
-<td style="text-align: right;">0.005</td>
 <td style="text-align: right;">0.019</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">-0.421 (-0.716; -0.126)*</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">0.017</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">FVC</td>
 <td style="text-align: left;">-0.119 (-0.428; 0.191)</td>
 <td style="text-align: right;">0.2</td>
-<td style="text-align: right;">0.453</td>
 <td style="text-align: right;">0.532</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.142 (-0.441; 0.157)</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.377</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FLC</td>
 <td style="text-align: left;">-0.010 (-0.319; 0.300)</td>
 <td style="text-align: right;">0.0</td>
 <td style="text-align: right;">0.951</td>
-<td style="text-align: right;">0.951</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.162 (-0.147; 0.472)</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.376</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ACA</td>
 <td style="text-align: left;">-0.322 (-0.629; -0.014)</td>
 <td style="text-align: right;">1.4</td>
-<td style="text-align: right;">0.041</td>
 <td style="text-align: right;">0.083</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.156 (-0.474; 0.161)</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.377</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">CCF</td>
-<td style="text-align: left;">0.597 (0.294; 0.899)</td>
+<td style="text-align: left;">0.597 (0.294; 0.899)*</td>
 <td style="text-align: right;">4.7</td>
-<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0.001</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">0.641 (0.262; 1.019)*</td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">0.004</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">AAOD</td>
 <td style="text-align: left;">0.288 (-0.020; 0.596)</td>
 <td style="text-align: right;">1.1</td>
-<td style="text-align: right;">0.068</td>
 <td style="text-align: right;">0.098</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.653 (0.264; 1.042)*</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">0.004</td>
 </tr>
 </tbody>
 </table>
 <table class="caption-top table">
-<caption>Astigmatismo |AST| (n = 302)</caption>
+<caption>Astigmatismo |AST| (n = 302; * FDR &lt; 0,05)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 23%">
+<col style="width: 6%">
+<col style="width: 14%">
+<col style="width: 23%">
+<col style="width: 7%">
+<col style="width: 14%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Predictor</th>
-<th style="text-align: left;">β (IC 95 %)</th>
+<th style="text-align: left;">β sin edad (IC 95 %)</th>
 <th style="text-align: right;">R² (%)</th>
-<th style="text-align: right;">p</th>
-<th style="text-align: right;">p FDR</th>
-<th style="text-align: left;"></th>
+<th style="text-align: right;">p FDR sin edad</th>
+<th style="text-align: left;">β con edad (IC 95 %)</th>
+<th style="text-align: right;">ΔR² (%)</th>
+<th style="text-align: right;">p FDR con edad</th>
 </tr>
 </thead>
 <tbody>
@@ -5113,142 +5181,168 @@ window.Quarto = {
 <td style="text-align: left;">VHL.BT1</td>
 <td style="text-align: left;">0.038 (-0.047; 0.124)</td>
 <td style="text-align: right;">0.3</td>
-<td style="text-align: right;">0.380</td>
 <td style="text-align: right;">0.553</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.045 (-0.042; 0.131)</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.452</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BT2</td>
 <td style="text-align: left;">0.066 (-0.020; 0.151)</td>
 <td style="text-align: right;">0.8</td>
-<td style="text-align: right;">0.133</td>
 <td style="text-align: right;">0.266</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.067 (-0.019; 0.154)</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.278</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHL.BN1</td>
 <td style="text-align: left;">0.018 (-0.068; 0.104)</td>
 <td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.681</td>
 <td style="text-align: right;">0.779</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.025 (-0.062; 0.111)</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.660</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BN2</td>
 <td style="text-align: left;">0.068 (-0.018; 0.153)</td>
 <td style="text-align: right;">0.8</td>
-<td style="text-align: right;">0.121</td>
 <td style="text-align: right;">0.266</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.070 (-0.016; 0.156)</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.278</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BT1</td>
 <td style="text-align: left;">0.000 (-0.085; 0.086)</td>
 <td style="text-align: right;">0.0</td>
 <td style="text-align: right;">0.993</td>
-<td style="text-align: right;">0.993</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.004 (-0.092; 0.083)</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.984</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BT2</td>
 <td style="text-align: left;">-0.051 (-0.136; 0.035)</td>
 <td style="text-align: right;">0.5</td>
-<td style="text-align: right;">0.245</td>
 <td style="text-align: right;">0.436</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.056 (-0.144; 0.031)</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.371</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BT3</td>
 <td style="text-align: left;">-0.072 (-0.157; 0.013)</td>
 <td style="text-align: right;">0.9</td>
-<td style="text-align: right;">0.098</td>
 <td style="text-align: right;">0.266</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.082 (-0.175; 0.010)</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.278</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BN1</td>
 <td style="text-align: left;">0.003 (-0.083; 0.089)</td>
 <td style="text-align: right;">0.0</td>
-<td style="text-align: right;">0.946</td>
 <td style="text-align: right;">0.993</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.001 (-0.086; 0.087)</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.990</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BN2</td>
 <td style="text-align: left;">0.070 (-0.015; 0.156)</td>
 <td style="text-align: right;">0.9</td>
-<td style="text-align: right;">0.107</td>
 <td style="text-align: right;">0.266</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.074 (-0.012; 0.160)</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.278</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: left;">0.138 (0.054; 0.222)</td>
+<td style="text-align: left;">0.138 (0.054; 0.222)*</td>
 <td style="text-align: right;">3.3</td>
-<td style="text-align: right;">0.001</td>
 <td style="text-align: right;">0.024</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">0.157 (0.069; 0.246)*</td>
+<td style="text-align: right;">3.9</td>
+<td style="text-align: right;">0.009</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FVL</td>
 <td style="text-align: left;">0.028 (-0.057; 0.114)</td>
 <td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.517</td>
 <td style="text-align: right;">0.637</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.030 (-0.056; 0.116)</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.602</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">FVC</td>
 <td style="text-align: left;">-0.068 (-0.153; 0.018)</td>
 <td style="text-align: right;">0.8</td>
-<td style="text-align: right;">0.120</td>
 <td style="text-align: right;">0.266</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.065 (-0.151; 0.021)</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">0.278</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FLC</td>
 <td style="text-align: left;">-0.103 (-0.188; -0.018)</td>
 <td style="text-align: right;">1.8</td>
-<td style="text-align: right;">0.018</td>
 <td style="text-align: right;">0.148</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.113 (-0.201; -0.024)</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">0.106</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ACA</td>
 <td style="text-align: left;">-0.072 (-0.157; 0.013)</td>
 <td style="text-align: right;">0.9</td>
-<td style="text-align: right;">0.100</td>
 <td style="text-align: right;">0.266</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.083 (-0.174; 0.008)</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">0.278</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">CCF</td>
 <td style="text-align: left;">-0.028 (-0.114; 0.057)</td>
 <td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.518</td>
 <td style="text-align: right;">0.637</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.059 (-0.170; 0.051)</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.452</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">AAOD</td>
 <td style="text-align: left;">0.045 (-0.041; 0.130)</td>
 <td style="text-align: right;">0.3</td>
-<td style="text-align: right;">0.308</td>
 <td style="text-align: right;">0.493</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.046 (-0.068; 0.160)</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.578</td>
 </tr>
 </tbody>
 </table>
 <table class="caption-top table">
-<caption>Presbicia (≥ 35 años) (n = 127)</caption>
+<caption>Presbicia (≥ 35 años) (n = 127; * FDR &lt; 0,05)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 24%">
+<col style="width: 6%">
+<col style="width: 14%">
+<col style="width: 22%">
+<col style="width: 7%">
+<col style="width: 14%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Predictor</th>
-<th style="text-align: left;">β (IC 95 %)</th>
+<th style="text-align: left;">β sin edad (IC 95 %)</th>
 <th style="text-align: right;">R² (%)</th>
-<th style="text-align: right;">p</th>
-<th style="text-align: right;">p FDR</th>
-<th style="text-align: left;"></th>
+<th style="text-align: right;">p FDR sin edad</th>
+<th style="text-align: left;">β con edad (IC 95 %)</th>
+<th style="text-align: right;">ΔR² (%)</th>
+<th style="text-align: right;">p FDR con edad</th>
 </tr>
 </thead>
 <tbody>
@@ -5256,129 +5350,145 @@ window.Quarto = {
 <td style="text-align: left;">VHL.BT1</td>
 <td style="text-align: left;">0.028 (-0.132; 0.189)</td>
 <td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.731</td>
 <td style="text-align: right;">0.780</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.041 (-0.041; 0.123)</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.588</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BT2</td>
 <td style="text-align: left;">-0.145 (-0.316; 0.026)</td>
 <td style="text-align: right;">2.2</td>
-<td style="text-align: right;">0.099</td>
 <td style="text-align: right;">0.175</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.017 (-0.072; 0.106)</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.880</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHL.BN1</td>
 <td style="text-align: left;">-0.083 (-0.264; 0.099)</td>
 <td style="text-align: right;">0.6</td>
-<td style="text-align: right;">0.372</td>
 <td style="text-align: right;">0.458</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.011 (-0.082; 0.104)</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.898</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHL.BN2</td>
 <td style="text-align: left;">-0.135 (-0.307; 0.037)</td>
 <td style="text-align: right;">1.8</td>
-<td style="text-align: right;">0.128</td>
 <td style="text-align: right;">0.204</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.032 (-0.122; 0.059)</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.719</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BT1</td>
 <td style="text-align: left;">-0.118 (-0.324; 0.088)</td>
 <td style="text-align: right;">1.0</td>
-<td style="text-align: right;">0.263</td>
 <td style="text-align: right;">0.383</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">-0.004 (-0.110; 0.101)</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.935</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BT2</td>
 <td style="text-align: left;">-0.143 (-0.305; 0.018)</td>
 <td style="text-align: right;">2.4</td>
-<td style="text-align: right;">0.085</td>
 <td style="text-align: right;">0.170</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.009 (-0.076; 0.093)</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.898</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BT3</td>
-<td style="text-align: left;">-0.387 (-0.543; -0.231)</td>
+<td style="text-align: left;">-0.387 (-0.543; -0.231)*</td>
 <td style="text-align: right;">15.9</td>
 <td style="text-align: right;">0.000</td>
-<td style="text-align: right;">0.000</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">-0.079 (-0.171; 0.014)</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.301</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BN1</td>
 <td style="text-align: left;">-0.071 (-0.239; 0.098)</td>
 <td style="text-align: right;">0.5</td>
-<td style="text-align: right;">0.411</td>
 <td style="text-align: right;">0.470</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.070 (-0.016; 0.156)</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.301</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">VHC.BN2</td>
-<td style="text-align: left;">0.262 (0.089; 0.436)</td>
+<td style="text-align: left;">0.262 (0.089; 0.436)*</td>
 <td style="text-align: right;">6.6</td>
-<td style="text-align: right;">0.004</td>
 <td style="text-align: right;">0.008</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">0.106 (0.014; 0.198)</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.139</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VHC.BN3</td>
-<td style="text-align: left;">0.411 (0.249; 0.573)</td>
+<td style="text-align: left;">0.411 (0.249; 0.573)*</td>
 <td style="text-align: right;">16.5</td>
 <td style="text-align: right;">0.000</td>
-<td style="text-align: right;">0.000</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">0.059 (-0.042; 0.160)</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.507</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FVL</td>
 <td style="text-align: left;">-0.106 (-0.301; 0.090)</td>
 <td style="text-align: right;">0.9</td>
-<td style="text-align: right;">0.291</td>
 <td style="text-align: right;">0.389</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.029 (-0.072; 0.129)</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.765</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">FVC</td>
 <td style="text-align: left;">-0.022 (-0.180; 0.137)</td>
 <td style="text-align: right;">0.1</td>
 <td style="text-align: right;">0.787</td>
-<td style="text-align: right;">0.787</td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;">0.033 (-0.047; 0.113)</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.677</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">FLC</td>
-<td style="text-align: left;">-0.336 (-0.490; -0.182)</td>
+<td style="text-align: left;">-0.336 (-0.490; -0.182)*</td>
 <td style="text-align: right;">12.8</td>
 <td style="text-align: right;">0.000</td>
-<td style="text-align: right;">0.000</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">-0.084 (-0.172; 0.004)</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">0.261</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ACA</td>
-<td style="text-align: left;">-0.400 (-0.548; -0.252)</td>
+<td style="text-align: left;">-0.400 (-0.548; -0.252)*</td>
 <td style="text-align: right;">18.3</td>
 <td style="text-align: right;">0.000</td>
-<td style="text-align: right;">0.000</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">-0.067 (-0.158; 0.025)</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.353</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">CCF</td>
-<td style="text-align: left;">0.738 (0.627; 0.850)</td>
+<td style="text-align: left;">0.738 (0.627; 0.850)*</td>
 <td style="text-align: right;">57.3</td>
 <td style="text-align: right;">0.000</td>
+<td style="text-align: left;">0.269 (0.152; 0.387)*</td>
+<td style="text-align: right;">3.6</td>
 <td style="text-align: right;">0.000</td>
-<td style="text-align: left;">*</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">AAOD</td>
-<td style="text-align: left;">1.105 (0.715; 1.496)</td>
+<td style="text-align: left;">1.105 (0.715; 1.496)*</td>
 <td style="text-align: right;">19.7</td>
 <td style="text-align: right;">0.000</td>
-<td style="text-align: right;">0.000</td>
-<td style="text-align: left;">*</td>
+<td style="text-align: left;">0.291 (0.054; 0.529)</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">0.139</td>
 </tr>
 </tbody>
 </table>

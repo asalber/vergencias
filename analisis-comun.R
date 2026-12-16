@@ -189,6 +189,25 @@ heat <- function(df, fill, lab, x, y, lim = c(-.6, .6), titulo = NULL) {
     labs(x = NULL, y = NULL, title = titulo)
 }
 
+# Forest plot que compara cada efecto sin y con ajuste por edad (columna Ajuste);
+# facet es la columna que separa los paneles.
+forest_ajuste <- function(r, facet, xlab = "β (D) por 1 DT del predictor") {
+  r |> mutate(Predictor = factor(Predictor, rev(preds)),
+              Ajuste = factor(Ajuste, c("Sin edad", "Con edad")),
+              Sig = factor(ifelse(p_FDR < .05, "FDR < 0,05", "No significativo"),
+                           c("FDR < 0,05", "No significativo"))) |>
+    ggplot(aes(Efecto, Predictor, colour = Ajuste, shape = Sig,
+               group = factor(Ajuste, rev(levels(Ajuste))))) +
+    geom_vline(xintercept = 0, colour = "grey60") +
+    geom_pointrange(aes(xmin = IC_inf, xmax = IC_sup), orientation = "y",
+                    position = position_dodge(width = .6), size = .35, linewidth = .6) +
+    facet_wrap(vars(.data[[facet]]), nrow = 1, scales = "free_x") +
+    scale_colour_manual(values = c("Sin edad" = COL_AZUL, "Con edad" = COL_NAR), name = NULL) +
+    scale_shape_manual(values = c("FDR < 0,05" = 16, "No significativo" = 1), name = NULL,
+                       drop = FALSE) +
+    labs(x = xlab, y = NULL) + theme(legend.position = "top")
+}
+
 # PCA de las 10 vergencias (se recalcula en cada conjunto de datos)
 hacer_pca <- function(dd) {
   p <- prcomp(dd[, verg], scale. = TRUE)

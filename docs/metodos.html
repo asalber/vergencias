@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
 <script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -308,6 +337,12 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#asociaciones" id="toc-asociaciones" class="nav-link" data-scroll-target="#asociaciones">Asociaciones</a></li>
   <li><a href="#modelos-de-regresión" id="toc-modelos-de-regresión" class="nav-link" data-scroll-target="#modelos-de-regresión">Modelos de regresión</a></li>
   </ul></li>
+  <li><a href="#análisis-con-medidas-repetidas" id="toc-análisis-con-medidas-repetidas" class="nav-link" data-scroll-target="#análisis-con-medidas-repetidas">Análisis con medidas repetidas</a>
+  <ul class="collapse">
+  <li><a href="#análisis-descriptivo-1" id="toc-análisis-descriptivo-1" class="nav-link" data-scroll-target="#análisis-descriptivo-1">Análisis descriptivo</a></li>
+  <li><a href="#asociaciones-1" id="toc-asociaciones-1" class="nav-link" data-scroll-target="#asociaciones-1">Asociaciones</a></li>
+  <li><a href="#modelos-de-regresión-1" id="toc-modelos-de-regresión-1" class="nav-link" data-scroll-target="#modelos-de-regresión-1">Modelos de regresión</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -367,8 +402,104 @@ ul.task-list li input[type="checkbox"] {
 <p>Previamente se realiza un análisis de colinealidad entre los predictores para evitar problemas de multicolinealidad en los modelos de regresión múltiple. En caso de colinealidad, se realiza la regresión múltiple sobre los componentes principales de las variables independientes.</p>
 <p>Los predictores se estandarizan, de modo que los efectos se expresan <strong>por 1 desviación típica</strong>. Los p-valores se corrigen dentro de cada modelo por Holm y por FDR (Benjamini-Hochberg); se marca con * lo significativo con FDR &lt; 0,05.</p>
 <p>Los modelos de presbicia se restringen a edad ≥ 35, ya que apenas hay pacientes con presbicia por debajo de esa edad.</p>
+<section id="fórmulas-de-los-modelos" class="level4">
+<h4 class="anchored" data-anchor-id="fórmulas-de-los-modelos">Fórmulas de los modelos</h4>
+<p>Notación: <span class="math inline">\(i = 1, \dots, n\)</span> es el paciente; <span class="math inline">\(Y_i\)</span> es el defecto (ametropía con signo, magnitud del astigmatismo o adición de la presbicia, en dioptrías); <span class="math inline">\(x_{ik}\)</span>, <span class="math inline">\(k = 1, \dots, 16\)</span>, son las variables independientes estandarizadas (media 0 y desviación típica 1); <span class="math inline">\(\text{sexo}_i\)</span> vale 1 en los hombres y 0 en las mujeres, y <span class="math inline">\(f(\text{edad}_i) = \sum_{l=1}^{3} \gamma_l B_l(\text{edad}_i)\)</span> es un spline natural de la edad con 3 grados de libertad.</p>
+<p><strong>Regresión simple</strong>, para cada defecto y cada predictor <span class="math inline">\(k\)</span> por separado, sin ajustar por edad ni sexo:</p>
+<p><span class="math display">\[
+Y_i = \beta_0 + \beta_1 x_{ik} + \varepsilon_i, \qquad \varepsilon_i \sim N(0, \sigma^2).
+\]</span></p>
+<p><strong>Regresión múltiple</strong>, con los 16 predictores a la vez y ajustada por edad y sexo:</p>
+<p><span class="math display">\[
+Y_i = \beta_0 + \sum_{k=1}^{16} \beta_k x_{ik} + f(\text{edad}_i) + \delta\, \text{sexo}_i + \varepsilon_i, \qquad \varepsilon_i \sim N(0, \sigma^2).
+\]</span></p>
+<p><span class="math inline">\(\beta_k\)</span> es el cambio medio del defecto, en dioptrías, por cada desviación típica que aumenta el predictor <span class="math inline">\(k\)</span>, con el resto de variables fijas.</p>
+<p><strong>Regresión múltiple sobre componentes principales</strong>: las 10 vergencias se sustituyen por las <span class="math inline">\(K\)</span> componentes principales retenidas (autovalor mayor que 1), estandarizadas, y se mantienen las forias, ACA, CCF y AAOD:</p>
+<p><span class="math display">\[
+Y_i = \beta_0 + \sum_{c=1}^{K} \beta_c\, \text{PC}_{ic} + \sum_{k \in \{\text{FVL, FVC, FLC, ACA, CCF, AAOD}\}} \beta_k x_{ik} + f(\text{edad}_i) + \delta\, \text{sexo}_i + \varepsilon_i.
+\]</span></p>
+<p><strong>Modelo en dos partes.</strong> Sea <span class="math inline">\(D_i = 1\)</span> si el paciente tiene el defecto (<span class="math inline">\(Y_i \neq 0\)</span>) y <span class="math inline">\(D_i = 0\)</span> si no lo tiene, y <span class="math inline">\(M_i = |Y_i|\)</span> su magnitud (|ametropía|, |astigmatismo| o adición).</p>
+<ol type="1">
+<li>Presencia, con regresión logística en todos los pacientes: <span class="math display">\[
+\operatorname{logit} P(D_i = 1) = \alpha_0 + \sum_{k=1}^{16} \alpha_k x_{ik} + f(\text{edad}_i) + \delta\, \text{sexo}_i.
+\]</span> El efecto se expresa como <span class="math inline">\(\text{OR}_k = e^{\alpha_k}\)</span>.</li>
+<li>Magnitud, con regresión Gamma con enlace logarítmico en los pacientes con el defecto (<span class="math inline">\(D_i = 1\)</span>): <span class="math display">\[
+M_i \mid D_i = 1 \sim \text{Gamma}(\mu_i, \phi), \qquad \log \mu_i = \beta_0 + \sum_{k=1}^{16} \beta_k x_{ik} + f(\text{edad}_i) + \delta\, \text{sexo}_i.
+\]</span> El efecto se expresa como razón de medias <span class="math inline">\(e^{\beta_k}\)</span> (por ejemplo, 1,10 indica una magnitud media un 10 % mayor).</li>
+</ol>
+<p>Los modelos en dos partes se ajustan también con las componentes principales en lugar de las 10 vergencias, como en la regresión múltiple.</p>
+</section>
+</section>
+</section>
+<section id="análisis-con-medidas-repetidas" class="level2">
+<h2 class="anchored" data-anchor-id="análisis-con-medidas-repetidas">Análisis con medidas repetidas</h2>
+<p>En este análisis se consideran los datos de todas las revisiones de cada paciente.</p>
+<section id="análisis-descriptivo-1" class="level3">
+<h3 class="anchored" data-anchor-id="análisis-descriptivo-1">Análisis descriptivo</h3>
+<p>Se realiza un análisis exploratorio de los datos incluyendo las variables sociodemográficas (sexo y edad), las variables respuesta (defectos visuales) y las variables independientes (vergencias, forias, ACA, CCF y AAOD). El análisis descriptivo incluye:</p>
+<ul>
+<li>Medidas descriptivas para variables continuas: medias, desviaciones estándar, cuartiles, coeficiente de asimetría y de apuntamiento.</li>
+<li>Medidas descriptivas para variables categóricas: frecuencias y porcentajes.</li>
+<li>Gráficos de distribución de frecuencias de las variables continuas (histogramas y diagramas de caja)</li>
+<li>Identificación de valores atípicos.</li>
+</ul>
+</section>
+<section id="asociaciones-1" class="level3">
+<h3 class="anchored" data-anchor-id="asociaciones-1">Asociaciones</h3>
+<ul>
+<li>Se realiza un análisis de correlación de medidas repetidas (Bakdash y Marusich, 2017) entre las variables independientes y las variables respuesta. : mide si, <em>dentro de cada paciente</em>, los cambios de una variable independiente van acompañados de cambios en el defecto. Se estima con un ANCOVA <code>defecto ~ paciente + variable</code>, que elimina las diferencias medias entre pacientes, mediante el paquete <code>rmcorr</code>. Solo aportan información los pacientes con ≥ 2 revisiones. gl = N − k − 1 (N revisiones, k pacientes). Responde a una pregunta distinta de la correlación de la última revisión: aquella compara pacientes entre sí; esta compara revisiones del mismo paciente.</li>
+</ul>
+</section>
+<section id="modelos-de-regresión-1" class="level3">
+<h3 class="anchored" data-anchor-id="modelos-de-regresión-1">Modelos de regresión</h3>
+<p>Se ajustan modelos de regresión lineal para evaluar la asociación entre las variables independientes y las variables respuesta. Se consideran los siguientes tipos de modelos:</p>
+<ul>
+<li>Modelos de regresión simple con un solo predictor. Se utilizan modelos híbridos mixtos (efecto entre pacientes y efecto dentro del paciente) sin la edad y con la edad.</li>
+<li>Modelo de regresión múltiple mixtos, ajustando paciente, edad y sexo.</li>
+<li>Modelos en dos partes (hurdle): primero se ajusta un modelo de regresión logística para predecir la presencia o ausencia del defecto visual, y luego se ajusta un modelo de regresión lineal para predecir la magnitud del defecto visual en los pacientes que presentan el defecto.</li>
+</ul>
+<p>Previamente se realiza un análisis de colinealidad entre los predictores para evitar problemas de multicolinealidad en los modelos de regresión múltiple. En caso de colinealidad, se realiza la regresión múltiple sobre los componentes principales de las variables independientes.</p>
+<p>Los predictores se estandarizan, de modo que los efectos se expresan <strong>por 1 desviación típica</strong>. Los p-valores se corrigen dentro de cada modelo por Holm y por FDR (Benjamini-Hochberg); se marca con * lo significativo con FDR &lt; 0,05.</p>
+<p>Los modelos de presbicia se restringen a edad ≥ 35, ya que apenas hay pacientes con presbicia por debajo de esa edad.</p>
+<section id="fórmulas-de-los-modelos-1" class="level4">
+<h4 class="anchored" data-anchor-id="fórmulas-de-los-modelos-1">Fórmulas de los modelos</h4>
+<p>Notación: <span class="math inline">\(i = 1, \dots, n\)</span> es el paciente y <span class="math inline">\(j = 1, \dots, n_i\)</span> la revisión; <span class="math inline">\(Y_{ij}\)</span> es el defecto en la revisión <span class="math inline">\(j\)</span> del paciente <span class="math inline">\(i\)</span>; <span class="math inline">\(x_{ijk}\)</span> son las variables independientes estandarizadas con todas las revisiones; <span class="math inline">\(f(\text{edad}_{ij})\)</span> es el spline natural de la edad con 3 grados de libertad y <span class="math inline">\(\text{sexo}_i\)</span> el indicador de hombre, como en el análisis sin medidas repetidas. <span class="math inline">\(u_i\)</span> es el término independiente aleatorio del paciente, independiente del error <span class="math inline">\(\varepsilon_{ij}\)</span>. En los modelos lineales mixtos los p-valores usan la aproximación de Satterthwaite para los grados de libertad.</p>
+<p><strong>Correlación de medidas repetidas</strong>, para cada predictor <span class="math inline">\(k\)</span> y cada defecto, con el paciente como efecto fijo:</p>
+<p><span class="math display">\[
+Y_{ij} = \alpha_i + \beta\, x_{ijk} + \varepsilon_{ij}, \qquad \varepsilon_{ij} \sim N(0, \sigma^2),
+\]</span></p>
+<p>donde <span class="math inline">\(\alpha_i\)</span> es un término independiente propio de cada paciente. El coeficiente es <span class="math inline">\(r_{rm} = \operatorname{signo}(\hat\beta) \sqrt{SC_x / (SC_x + SC_{\text{residual}})}\)</span>, donde <span class="math inline">\(SC_x\)</span> es la suma de cuadrados explicada por el predictor, con <span class="math inline">\(N - n - 1\)</span> grados de libertad (<span class="math inline">\(N\)</span> revisiones).</p>
+<p><strong>Regresión simple con efectos entre y dentro del paciente</strong> (modelo híbrido o de Mundlak), para cada predictor <span class="math inline">\(k\)</span> por separado. Sea <span class="math inline">\(\bar x_{ik}\)</span> la media del predictor en las revisiones del paciente <span class="math inline">\(i\)</span>:</p>
+<p><span class="math display">\[
+Y_{ij} = \beta_0 + \beta_E\, \bar x_{ik} + \beta_W (x_{ijk} - \bar x_{ik}) + u_i + \varepsilon_{ij}, \qquad u_i \sim N(0, \sigma_u^2), \quad \varepsilon_{ij} \sim N(0, \sigma^2),
+\]</span></p>
+<p>y el mismo modelo con la edad:</p>
+<p><span class="math display">\[
+Y_{ij} = \beta_0 + \beta_E\, \bar x_{ik} + \beta_W (x_{ijk} - \bar x_{ik}) + f(\text{edad}_{ij}) + u_i + \varepsilon_{ij}.
+\]</span></p>
+<p><span class="math inline">\(\beta_E\)</span> es el efecto entre pacientes (diferencia en el defecto entre pacientes cuya media del predictor difiere en 1 DT) y <span class="math inline">\(\beta_W\)</span> es el efecto dentro del paciente (cambio en el defecto cuando el predictor de un mismo paciente aumenta 1 DT respecto a su media).</p>
+<p><strong>Modelo lineal mixto múltiple</strong>:</p>
+<p><span class="math display">\[
+Y_{ij} = \beta_0 + \sum_{k=1}^{16} \beta_k x_{ijk} + f(\text{edad}_{ij}) + \delta\, \text{sexo}_i + u_i + \varepsilon_{ij}, \qquad u_i \sim N(0, \sigma_u^2), \quad \varepsilon_{ij} \sim N(0, \sigma^2).
+\]</span></p>
+<p>La versión con componentes principales sustituye las 10 vergencias por las <span class="math inline">\(K\)</span> componentes retenidas, igual que en el análisis sin medidas repetidas. La correlación entre dos revisiones del mismo paciente es el coeficiente de correlación intraclase <span class="math inline">\(\text{ICC} = \sigma_u^2 / (\sigma_u^2 + \sigma^2)\)</span>. Se dan el <span class="math inline">\(R^2\)</span> marginal (varianza explicada por los efectos fijos) y el condicional (por los efectos fijos y el paciente).</p>
+<p><strong>Modelo en dos partes mixto.</strong> Sea <span class="math inline">\(D_{ij} = 1\)</span> si la revisión presenta el defecto y <span class="math inline">\(M_{ij}\)</span> su magnitud.</p>
+<ol type="1">
+<li>Presencia, con regresión logística mixta en todas las revisiones: <span class="math display">\[
+\operatorname{logit} P(D_{ij} = 1 \mid u_i) = \alpha_0 + \sum_{k=1}^{16} \alpha_k x_{ijk} + f(\text{edad}_{ij}) + \delta\, \text{sexo}_i + u_i, \qquad u_i \sim N(0, \sigma_u^2).
+\]</span> <span class="math inline">\(e^{\alpha_k}\)</span> es una OR <strong>condicional al paciente</strong>.</li>
+<li>Magnitud, con regresión Gamma mixta con enlace logarítmico en las revisiones con el defecto: <span class="math display">\[
+M_{ij} \mid D_{ij} = 1, v_i \sim \text{Gamma}(\mu_{ij}, \phi), \qquad \log \mu_{ij} = \beta_0 + \sum_{k=1}^{16} \beta_k x_{ijk} + f(\text{edad}_{ij}) + \delta\, \text{sexo}_i + v_i, \qquad v_i \sim N(0, \sigma_v^2).
+\]</span> <span class="math inline">\(e^{\beta_k}\)</span> es la razón de medias.</li>
+</ol>
+<p>Si el modelo logístico mixto no es estimable de forma fiable (la desviación típica de <span class="math inline">\(u_i\)</span> o algún coeficiente se disparan porque casi todos los pacientes tienen siempre o nunca el defecto), la presencia se modeliza con una <strong>GEE</strong> logística:</p>
+<p><span class="math display">\[
+\operatorname{logit} P(D_{ij} = 1) = \alpha_0 + \sum_{k=1}^{16} \alpha_k x_{ijk} + f(\text{edad}_{ij}) + \delta\, \text{sexo}_i, \qquad \operatorname{corr}(D_{ij}, D_{ij'}) = \rho \ \ (j \neq j'),
+\]</span></p>
+<p>con correlación de trabajo intercambiable y errores estándar robustos (sandwich). En este caso <span class="math inline">\(e^{\alpha_k}\)</span> es una OR <strong>poblacional</strong> (promediada sobre los pacientes), que suele ser más próxima a 1 que la OR condicional del modelo mixto, por lo que ambas no son directamente comparables.</p>
 
 
+</section>
 </section>
 </section>
 

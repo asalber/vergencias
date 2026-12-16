@@ -253,9 +253,14 @@ wil |> transmute(Defecto = nombre_def[Defecto], Predictor,
 
 ### Regresión simple
 
-Regresión lineal de cada defecto sobre **un solo predictor cada vez**, sin ajustar por edad ni sexo. Los defectos son los mismos que en la regresión múltiple: la ametropía con signo, la magnitud del astigmatismo y la presbicia solo en pacientes de 35 años o más. β es el cambio en dioptrías por 1 DT del predictor, y R² es la proporción de la varianza del defecto que explica ese predictor por sí solo. La corrección FDR se aplica a los 16 predictores de cada defecto.
+Regresión lineal de cada defecto sobre **un solo predictor cada vez**. Los defectos son los mismos que en la regresión múltiple: la ametropía con signo, la magnitud del astigmatismo y la presbicia solo en pacientes de 35 años o más. Cada modelo se ajusta de dos formas:
 
-Son asociaciones brutas. Si un efecto es mucho menor en la regresión múltiple, una parte de la asociación se debe a la edad, al sexo o a otros predictores.
+- **Sin edad**: solo el predictor. Es la asociación bruta.
+- **Con edad**: el predictor y la edad (spline natural de 3 gl, como en la regresión múltiple), sin el sexo. Permite ver cuánto de la asociación se debe a la edad, y es el equivalente de la regresión simple con edad del análisis con medidas repetidas.
+
+β es el cambio en dioptrías por 1 DT del predictor. R² es la proporción de la varianza del defecto que explica el predictor por sí solo, y ΔR² la que explica además de la edad (R² del modelo con edad menos R² del modelo con solo la edad). La corrección FDR se aplica a los 16 predictores de cada defecto, por separado sin y con edad.
+
+Si un efecto es mucho menor con la edad o en la regresión múltiple, una parte de la asociación se debe a la edad, al sexo o a otros predictores.
 
 ```{r}
 #| label: u-rs
@@ -269,7 +274,16 @@ rsU <- bind_rows(lapply(names(rm_specs), function(nm) {
   bind_rows(lapply(x_orig, function(x) {
     m <- lm(reformulate(x, s$y), data = s$dd)
     coefs(m, x) |> mutate(R2 = summary(m)$r.squared, n = nobs(m))
-  })) |> formatea("lineal") |> mutate(Modelo = nm)
+  })) |> formatea("lineal") |> mutate(Modelo = nm, Ajuste = "Sin edad")
+}))
+# Mismos modelos ajustados por la edad; ΔR² = R² (predictor + edad) − R² (solo edad)
+rsU_e <- bind_rows(lapply(names(rm_specs), function(nm) {
+  s <- rm_specs[[nm]]
+  r2_edad <- summary(lm(reformulate("ns(EDAD, 3)", s$y), data = s$dd))$r.squared
+  bind_rows(lapply(x_orig, function(x) {
+    m <- lm(reformulate(c(x, "ns(EDAD, 3)"), s$y), data = s$dd)
+    coefs(m, x) |> mutate(R2 = summary(m)$r.squared - r2_edad, n = nobs(m))
+  })) |> formatea("lineal") |> mutate(Modelo = nm, Ajuste = "Con edad")
 }))
 ```
 
@@ -278,15 +292,25 @@ rsU <- bind_rows(lapply(names(rm_specs), function(nm) {
 #| results: asis
 #| fig-height: 6.5
 #| fig-width: 10
-forest(rsU, "β (D) por 1 DT del predictor")
+print(forest_ajuste(bind_rows(rsU, rsU_e) |>
+                     mutate(Modelo = factor(Modelo, names(rm_specs))), facet = "Modelo"))
 cat("\n\n")
+bind_rows(rsU, rsU_e) |> group_by(Modelo, Ajuste) |>
+  summarise(n = sum(p_FDR < .05), .groups = "drop") |>
+  pivot_wider(names_from = Ajuste, values_from = n) |> select(Modelo, `Sin edad`, `Con edad`) |>
+  kable(caption = "Número de predictores significativos (FDR < 0,05) de los 16") |>
+  cat(sep = "\n", "\n\n")
+celda <- function(d) sprintf("%.3f (%.3f; %.3f)%s", d$Efecto, d$IC_inf, d$IC_sup,
+                             ifelse(d$p_FDR < .05, "*", ""))
 for (nm in names(rm_specs)) {
-  rsU |> filter(Modelo == nm) |>
-    transmute(Predictor,
-              `β (IC 95 %)` = sprintf("%.3f (%.3f; %.3f)", Efecto, IC_inf, IC_sup),
-              `R² (%)` = round(100 * R2, 1), p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
-              ` ` = ifelse(p_FDR < .05, "*", "")) |>
-    kable(row.names = FALSE, caption = paste0(nm, " (n = ", first(rsU$n[rsU$Modelo == nm]), ")")) |>
+  a <- filter(rsU, Modelo == nm); b <- filter(rsU_e, Modelo == nm)
+  tibble(Predictor = a$Predictor,
+         `β sin edad (IC 95 %)` = celda(a), `R² (%)` = round(100 * a$R2, 1),
+         `p FDR sin edad` = signif(a$p_FDR, 3),
+         `β con edad (IC 95 %)` = celda(b), `ΔR² (%)` = round(100 * b$R2, 1),
+         `p FDR con edad` = signif(b$p_FDR, 3)) |>
+    kable(row.names = FALSE,
+          caption = paste0(nm, " (n = ", first(a$n), "; * FDR < 0,05)")) |>
     cat(sep = "\n", "\n\n")
 }
 ```
@@ -501,7 +525,7 @@ for (nm in names(specsU)) cat(tabla_coef(filter(dpU_p, Modelo == nm), nm), sep =
 #| label: guardar-resultados
 #| include: false
 dir.create(dir_resultados, showWarnings = FALSE)
-saveRDS(list(cor_tab = cor_tab, bis = bis, wil = wil, rsU = rsU, rmU_o = rmU_o, rmU_p = rmU_p,
-             dpU_o = dpU_o, dpU_p = dpU_p),
+saveRDS(list(cor_tab = cor_tab, bis = bis, wil = wil, rsU = rsU, rsU_e = rsU_e, rmU_o = rmU_o, rmU_p = rmU_p,
+             dpU_o = dpU_o, dpU_p = dpU_p, casos = casos),
         file.path(dir_resultados, "sin-medidas-repetidas.rds"))
 ```

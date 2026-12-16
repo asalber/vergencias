@@ -22,6 +22,8 @@ list2env(readRDS(f_sin), environment())
 list2env(readRDS(f_con), environment())
 ```
 
+## Asociaciones significativas
+
 Asociaciones significativas tras la corrección FDR (< 0,05) en cada análisis.
 
 ```{r}
@@ -39,11 +41,16 @@ resumen <- bind_rows(
   sig_cor(cor_tab, list(b = SR, a = "Spearman"), "r_spearman", "pFDR_spearman"),
   sig_cor(bis, list(b = SR, a = "Punto-biserial (presencia)"), "r_pb", "p_FDR"),
   sig_cor(wil, list(b = SR, a = "Wilcoxon (presencia)"), "r_rb", "p_FDR"),
+  sig_mod(rsU, SR, "Regresión simple · sin edad"),
+  sig_mod(rsU_e, SR, "Regresión simple · con edad"),
   sig_mod(rmU_o, SR, "Regresión múltiple · originales"),
   sig_mod(rmU_p, SR, "Regresión múltiple · PCA"),
   sig_mod(dpU_o, SR, "Dos partes · originales"),
   sig_mod(dpU_p, SR, "Dos partes · PCA"),
   sig_cor(rmc, list(b = CR, a = "rmcorr"), "r", "p_FDR"),
+  bind_rows(lapply(levels(rsR$Tipo), function(t) bind_rows(lapply(levels(rsR$Ajuste), function(a)
+    rsR |> filter(Tipo == t, Ajuste == a) |> mutate(Medida = "β") |>
+      sig_mod(CR, paste0("Híbrido · ", sub(" .*", "", tolower(t)), ", ", tolower(a))))))),
   sig_mod(mmR_o, CR, "Mixto · originales"),
   sig_mod(mmR_p, CR, "Mixto · PCA"),
   sig_mod(dpR_o, CR, "Dos partes mixto · originales"),
@@ -53,8 +60,8 @@ kable(resumen, row.names = FALSE, caption = "Asociaciones significativas (FDR < 
 
 ```{r}
 #| label: resumen-mapa
-#| fig-height: 6
-#| fig-width: 11
+#| fig-height: 6.5
+#| fig-width: 13
 orden_a <- unique(resumen$Análisis)
 resumen |> mutate(Análisis = factor(Análisis, orden_a),
                   Predictor = factor(Predictor, rev(c(preds, paste0("PC", 1:max(pcaU$k, pcaR$k)))))) |>
@@ -68,7 +75,88 @@ resumen |> mutate(Análisis = factor(Análisis, orden_a),
   labs(x = NULL, y = NULL, title = "En cuántos defectos o partes sale significativo cada predictor")
 ```
 
-**Notas de interpretación**
+## Comparación entre los dos análisis
+
+Número de asociaciones significativas (FDR < 0,05) sobre el total de pruebas, emparejando los
+modelos equivalentes de los dos análisis. En la regresión simple con medidas repetidas se dan por
+separado el efecto entre pacientes y el efecto dentro del paciente.
+
+```{r}
+#| label: resumen-comparacion
+cuenta <- function(d, p = d$p_FDR) paste0(sum(p < .05), " / ", length(p))
+rs_sub <- function(t, a) filter(rsR, Tipo == t, Ajuste == a)
+cuenta_rs <- function(a) paste0("Entre: ", cuenta(rs_sub("Entre pacientes", a)),
+                                " · dentro: ", cuenta(rs_sub("Dentro del paciente", a)))
+tribble(
+  ~`Tipo de modelo`, ~`Sin medidas repetidas`, ~`Con medidas repetidas`,
+  "Correlación bruta (Spearman / rmcorr)", cuenta(cor_tab, cor_tab$pFDR_spearman), cuenta(rmc),
+  "Regresión simple sin edad", cuenta(rsU), cuenta_rs("Sin edad"),
+  "Regresión simple con edad", cuenta(rsU_e), cuenta_rs("Con edad"),
+  "Múltiple, predictores originales", cuenta(rmU_o), cuenta(mmR_o),
+  "Múltiple, componentes principales", cuenta(rmU_p), cuenta(mmR_p),
+  "Dos partes, predictores originales", cuenta(dpU_o), cuenta(dpR_o),
+  "Dos partes, componentes principales", cuenta(dpU_p), cuenta(dpR_p)) |>
+  kable(caption = paste0("Asociaciones significativas: ", nrow(dU), " pacientes (última revisión) frente a ",
+                         nrow(dR), " revisiones de ", n_distinct(dR$PAC), " pacientes"))
+```
+
+El análisis con medidas repetidas usa más observaciones y por eso tiene más potencia, pero rmcorr y
+el efecto dentro del paciente responden a otra pregunta (revisiones del mismo paciente, no
+pacientes entre sí). Las componentes principales se calculan por separado en cada conjunto de
+datos, así que no son exactamente las mismas en los dos análisis.
+
+## Regresión simple: efecto de la edad
+
+La regresión simple se ajusta sin y con edad en los dos análisis, para ver cuánto de cada
+asociación se debe a la edad. En el análisis con medidas repetidas, además, se separa el efecto
+**entre pacientes** (los pacientes con más predictor, ¿tienen más defecto?) del efecto **dentro del
+paciente** (cuando el predictor cambia en un mismo paciente, ¿cambia su defecto?). El efecto entre
+pacientes es el comparable con el análisis sin medidas repetidas.
+
+```{r}
+#| label: resumen-edad
+n_sig <- function(d) d |> group_by(Defecto = Modelo) |> summarise(n = sum(p_FDR < .05))
+flecha <- function(a, b) inner_join(n_sig(a), n_sig(b), by = "Defecto") |>
+  transmute(Defecto, v = paste0(n.x, " → ", n.y))
+rs_t <- function(t, a) filter(rsR, Tipo == t, Ajuste == a)
+list(`Sin medidas repetidas` = flecha(rsU, rsU_e),
+     `Con medidas repetidas: entre pacientes` =
+       flecha(rs_t("Entre pacientes", "Sin edad"), rs_t("Entre pacientes", "Con edad")),
+     `Con medidas repetidas: dentro del paciente` =
+       flecha(rs_t("Dentro del paciente", "Sin edad"), rs_t("Dentro del paciente", "Con edad"))) |>
+  bind_rows(.id = "col") |>
+  pivot_wider(names_from = col, values_from = v) |>
+  kable(caption = "Predictores significativos (FDR < 0,05) de los 16 en la regresión simple: sin edad → con edad")
+```
+
+* **Presbicia**: en los dos análisis, casi toda la asociación bruta se debe a la edad. Sin edad, la
+  mitad de los predictores son significativos; con la edad quedan muy pocos, y los efectos de `CCF`
+  y `AAOD` se reducen mucho. Con medidas repetidas, buena parte de los efectos dentro del paciente
+  reflejan que el paciente envejece entre revisiones.
+* **Ametropía**: en los dos análisis, al ajustar por la edad las asociaciones se mantienen o
+  aparecen algunas más (vergencias de lejos, `FVL`, `VHC.BT3`, `CCF` y `AAOD`). Dentro del paciente
+  hay pocos efectos y más pequeños.
+* **Astigmatismo**: prácticamente no hay asociación con ningún predictor.
+
+## Calidad de los datos
+
+Casos que conviene que revise un experto con la ficha clínica, por posibles errores de registro
+(ver los criterios en las páginas de análisis). En el análisis con medidas repetidas se revisan todas
+las revisiones, no solo la última.
+
+```{r}
+#| label: resumen-casos
+full_join(casos |> count(Criterio, name = "Última revisión"),
+          casosR |> count(Criterio, name = "Todas las revisiones"), by = "Criterio") |>
+  mutate(across(-Criterio, ~ coalesce(.x, 0L))) |>
+  bind_rows(tibble(Criterio = "Total (registros)", `Última revisión` = nrow(casos),
+                   `Todas las revisiones` = nrow(casosR)),
+            tibble(Criterio = "Pacientes distintos", `Última revisión` = n_distinct(casos$ID),
+                   `Todas las revisiones` = n_distinct(casosR$ID))) |>
+  kable(caption = "Casos a revisar por criterio")
+```
+
+## Notas de interpretación
 
 * Estudio observacional: las asociaciones no implican causalidad.
 * `CCF` y `AAOD` son medidas de la propia acomodación; su asociación con la presbicia es esperable y
@@ -79,7 +167,12 @@ resumen |> mutate(Análisis = factor(Análisis, orden_a),
   explica buena parte de su asociación con la presbicia. Los modelos sí ajustan por edad y sexo.
 * El análisis sin medidas repetidas compara pacientes entre sí (una revisión por paciente). El
   análisis con medidas repetidas usa toda la información: los modelos mixtos combinan la comparación
-  entre pacientes y dentro del paciente, y rmcorr mira solo dentro del paciente.
+  entre pacientes y dentro del paciente, rmcorr mira solo dentro del paciente y la regresión simple
+  híbrida separa las dos.
+* En los modelos en dos partes con medidas repetidas, la presencia de ametropía y de presbicia se
+  estima con una GEE, cuyas OR son poblacionales, mientras que la del astigmatismo se estima con un
+  modelo logístico mixto, cuyas OR son condicionales al paciente y suelen ser mayores en valor
+  absoluto. No conviene comparar directamente las OR de los tres defectos.
 
 ```{r}
 #| label: sesion

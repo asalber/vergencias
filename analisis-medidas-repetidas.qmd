@@ -52,6 +52,25 @@ dR |> summarise(across(all_of(unname(presencia)), ~ 100 * mean(.))) |>
 histos(dR, defectos, ncol = 3, bins = 30)
 ```
 
+Diagramas de caja con todas las revisiones. Los puntos rojos son datos atípicos: valores fuera del intervalo $[Q_1 - 1{,}5\,RIC,\ Q_3 + 1{,}5\,RIC]$ (criterio de Tukey). Un mismo paciente puede aportar varios atípicos si el valor se repite en varias de sus revisiones.
+
+```{r}
+#| label: r-defectos-cajas
+#| fig-height: 3.2
+cajas(dR, defectos, ncol = 3)
+tabla_atipicos(dR, defectos, "Datos atípicos de los defectos visuales (todas las revisiones)")
+```
+
+::: {.callout-note collapse="true"}
+## Revisiones con valores atípicos en los defectos visuales
+
+```{r}
+#| label: r-defectos-atipicos-detalle
+atipicos_largo(dR, defectos) |> select(Variable, ID, REVISION, Valor) |>
+  arrange(Variable, ID, REVISION) |> kable(digits = 2, row.names = FALSE)
+```
+:::
+
 Variabilidad **entre** pacientes y **dentro** de cada paciente (pacientes con ≥ 2 revisiones):
 
 ```{r}
@@ -75,36 +94,77 @@ tabla_desc(dR, preds, "Estadísticos de las variables independientes (todas las 
 histos(dR, preds, ncol = 4)
 ```
 
+Diagramas de caja con todas las revisiones. Los puntos rojos son datos atípicos: valores fuera del intervalo $[Q_1 - 1{,}5\,RIC,\ Q_3 + 1{,}5\,RIC]$ (criterio de Tukey). Un mismo paciente puede aportar varios atípicos si el valor se repite en varias de sus revisiones.
+
+```{r}
+#| label: r-indep-cajas
+#| fig-height: 8
+cajas(dR, preds, ncol = 4)
+tabla_atipicos(dR, preds, "Datos atípicos de las variables independientes (todas las revisiones)")
+ric0 <- preds[sapply(preds, function(v) IQR(dR[[v]], type = 7) == 0)]
+```
+
+En `r paste(ric0, collapse = ", ")` el rango intercuartílico es 0, porque más de la mitad de los valores son 0. Por eso cualquier valor distinto de 0 aparece como atípico, aunque no sea un valor anómalo.
+
+::: {.callout-note collapse="true"}
+## Revisiones con valores atípicos en las variables independientes
+
+```{r}
+#| label: r-indep-atipicos-detalle
+atipicos_largo(dR, preds) |> select(Variable, ID, REVISION, Valor) |>
+  arrange(Variable, ID, REVISION) |> kable(digits = 2, row.names = FALSE)
+```
 :::
+
+:::
+
+### Casos a revisar por un experto
+
+Que un valor sea atípico según el criterio de Tukey no significa que sea erróneo: la mayoría de los atípicos son valores clínicamente posibles, como miopías altas, adiciones altas en pacientes mayores o amplitudes de acomodación altas en niños. Los siguientes casos, buscados en todas las revisiones, sí pueden deberse a errores de registro y conviene que los revise un experto con la ficha clínica:
+
+- **Valor negativo fuera de la escala**: rotura o borrosidad negativa en una vergencia cuya escala empieza en 0.
+- **Rotura igual a 0**: rotura de 0 en las vergencias de lejos.
+- **Recobro mayor que la rotura**: el recobro de una vergencia no puede superar a su rotura.
+- **Borrosidad mayor que la rotura**: la borrosidad, cuando existe, no puede superar a la rotura.
+- **Adición antes de los 35 años**: una adición a esa edad no corresponde a presbicia y puede deberse a otro motivo, como una endotropia acomodativa.
+- **Valor extremo**: valor fuera del intervalo $[Q_1 - 3\,RIC,\ Q_3 + 3\,RIC]$, el doble de amplio que el usado para los atípicos, calculado con todas las revisiones. No se aplica a las variables con RIC igual a 0.
+
+```{r}
+#| label: r-casos-revisar
+casosR <- casos_revisar(dR)
+casosR |> kable(row.names = FALSE,
+                caption = paste0("Casos a revisar (", nrow(casosR), " registros de ",
+                                 n_distinct(casosR$ID), " pacientes)"))
+```
+
+Las revisiones anteriores a la última no aparecen en la tabla de casos a revisar del análisis sin medidas repetidas. Si se confirma que un valor es un error, hay que corregirlo o, si no es posible, marcarlo como faltante. Si es correcto, se mantiene en el análisis.
 
 ## Correlaciones
 
 ### Correlación de medidas repetidas (rmcorr)
 
-**Correlación de medidas repetidas** (Bakdash y Marusich, 2017): mide si, **dentro de cada
-paciente**, los cambios de una variable independiente van acompañados de cambios en el defecto.
-Se estima con un ANCOVA `defecto ~ paciente + variable`, que elimina las diferencias medias entre
-pacientes, mediante el paquete `rmcorr`. Solo aportan información los pacientes con
-≥ 2 revisiones. gl = N − k − 1 (N revisiones, k pacientes).
-
-Responde a una pregunta distinta de la correlación de la última revisión: aquella compara
-pacientes entre sí; esta compara revisiones del mismo paciente.
-
-La matriz muestra la correlación de medidas repetidas entre todas las variables; la tabla, las
-48 correlaciones entre variables independientes y defectos, con la corrección FDR sobre esas
-48 pruebas.
+La matriz y la tabla muestran las 48 correlaciones entre variables independientes y defectos,
+con la corrección FDR sobre esas 48 pruebas.
 
 ```{r}
 #| label: r-rmcorr
-#| fig-height: 8
-#| fig-width: 9
 rmc_mat <- suppressWarnings(rmcorr_mat("PAC", c(preds, defectos), as.data.frame(dR)))
 rmc <- rmc_mat$summary |>
   filter(measure1 %in% preds, measure2 %in% defectos) |>
   transmute(Predictor = measure1, Defecto = measure2, r = rmcorr.r, gl = df, p = p.vals,
             IC_inf = lowerCI, IC_sup = upperCI) |>
   mutate(p_FDR = p.adjust(p, "BH"))
-matriz_cor(cor_matrix = rmc_mat$matrix, titulo = "Correlaciones de medidas repetidas")
+```
+
+```{r}
+#| label: r-rmcorr-matriz
+#| fig-height: 5.5
+rmc |> mutate(etq = paste0(sprintf("%.2f", round(r, 2) + 0), ifelse(p_FDR < .05, "*", ""))) |>
+  heat("r", "etq", "Defecto", "Predictor", titulo = "Correlación de medidas repetidas (* FDR < 0,05)")
+```
+
+```{r}
+#| label: r-rmcorr-tabla
 rmc |> transmute(Defecto = nombre_def[Defecto], Predictor, r_rm = r,
                  `IC 95 %` = sprintf("(%.2f; %.2f)", IC_inf, IC_sup), gl,
                  p = signif(p, 3), `p FDR` = signif(p_FDR, 3),
@@ -115,6 +175,106 @@ rmc |> transmute(Defecto = nombre_def[Defecto], Predictor, r_rm = r,
 ## Modelos
 
 ::: {.panel-tabset}
+
+### Regresión simple
+
+Modelos lineales mixtos de cada defecto sobre **un solo predictor cada vez**, con todas las
+revisiones y un término independiente aleatorio por paciente. Los defectos son los mismos que en
+los modelos mixtos: la ametropía con signo, la magnitud del astigmatismo y la presbicia solo en
+las revisiones de pacientes de 35 años o más.
+
+Cada predictor (estandarizado) se descompone en dos partes, que entran juntas en el modelo
+(modelo híbrido o de Mundlak):
+
+- **Efecto entre pacientes**: el de la media del predictor en las revisiones de cada paciente.
+  Indica si los pacientes con valores más altos del predictor tienen, en promedio, más defecto.
+- **Efecto dentro del paciente**: el de la desviación de cada revisión respecto a la media de su
+  paciente. Indica si, cuando el predictor cambia en un mismo paciente, también cambia su
+  defecto. Es el efecto que mide la correlación de medidas repetidas, y solo lo estiman los
+  pacientes con 2 o más revisiones.
+
+Cada modelo se ajusta **sin la edad** y **con la edad** (spline natural de 3 gl, como en los modelos
+mixtos), sin el sexo, para ver cuánto de cada asociación se debe a la edad. La edad cambia entre
+las revisiones de un mismo paciente, así que también puede explicar parte del efecto dentro del
+paciente. β es el cambio en dioptrías por 1 DT del predictor. La corrección FDR se aplica a los
+16 predictores de cada defecto, por separado para cada tipo de efecto y cada ajuste. Los
+p-valores usan la aproximación de Satterthwaite.
+
+```{r}
+#| label: r-rs
+mm_specs <- list(
+  "Ametropía"             = list(y = "AMETROPIA.D", dd = dR),
+  "Astigmatismo |AST|"    = list(y = "AST.ABS",     dd = dR),
+  "Presbicia (≥ 35 años)" = list(y = "PRE.D",       dd = filter(dR, EDAD >= 35)))
+ajustes_rs <- c("Sin edad" = NA, "Con edad" = "ns(EDAD, 3)")
+tipos_rs <- c(x_entre = "Entre pacientes", x_dentro = "Dentro del paciente")
+rsR <- bind_rows(lapply(names(mm_specs), function(nm) {
+  s <- mm_specs[[nm]]
+  bind_rows(lapply(x_orig, function(x) {
+    # Media del predictor en las revisiones del paciente y desviación de cada revisión
+    dd <- s$dd |> group_by(PAC) |>
+      mutate(x_entre = mean(.data[[x]]), x_dentro = .data[[x]] - x_entre) |> ungroup()
+    bind_rows(lapply(names(ajustes_rs), function(a) {
+      f <- reformulate(c(names(tipos_rs), na.omit(ajustes_rs[a]), "(1 | PAC)"), s$y)
+      coefs(lmerTest::lmer(f, data = dd), names(tipos_rs)) |>
+        mutate(Tipo = tipos_rs[term], Ajuste = a, n = nrow(dd))
+    })) |> mutate(Predictor = sub("^z_", "", x))
+  })) |> mutate(Modelo = nm)
+})) |>
+  group_by(Modelo, Tipo, Ajuste) |> mutate(p_FDR = p.adjust(p, "BH")) |> ungroup() |>
+  mutate(Efecto = est, IC_inf = est - 1.96 * se, IC_sup = est + 1.96 * se,
+         Tipo = factor(Tipo, tipos_rs), Ajuste = factor(Ajuste, names(ajustes_rs)))
+
+tabla_rs <- function(r, nm) {
+  r |> mutate(celda = sprintf("%.3f (%.3f; %.3f)%s", Efecto, IC_inf, IC_sup,
+                              ifelse(p_FDR < .05, "*", "")),
+              col = paste0(Tipo, ", ", tolower(Ajuste))) |>
+    arrange(Tipo, Ajuste) |> select(Predictor, col, celda) |>
+    pivot_wider(names_from = col, values_from = celda) |>
+    kable(row.names = FALSE,
+          caption = paste0(nm, ": β (IC 95 %) por 1 DT del predictor (n = ", first(r$n),
+                           " revisiones; * FDR < 0,05)"))
+}
+
+rsR |> group_by(Modelo, Tipo, Ajuste) |> summarise(n = sum(p_FDR < .05), .groups = "drop") |>
+  mutate(col = paste0(Tipo, ", ", tolower(Ajuste))) |> select(-Tipo, -Ajuste) |>
+  pivot_wider(names_from = col, values_from = n) |>
+  kable(caption = "Número de predictores significativos (FDR < 0,05) de los 16")
+```
+
+::: {.panel-tabset}
+
+#### Ametropía
+
+```{r}
+#| label: r-rs-ametropia
+#| fig-height: 6
+#| fig-width: 10
+forest_ajuste(facet = "Tipo", filter(rsR, Modelo == "Ametropía"))
+tabla_rs(filter(rsR, Modelo == "Ametropía"), "Ametropía")
+```
+
+#### Astigmatismo
+
+```{r}
+#| label: r-rs-astigmatismo
+#| fig-height: 6
+#| fig-width: 10
+forest_ajuste(facet = "Tipo", filter(rsR, Modelo == "Astigmatismo |AST|"))
+tabla_rs(filter(rsR, Modelo == "Astigmatismo |AST|"), "Astigmatismo |AST|")
+```
+
+#### Presbicia
+
+```{r}
+#| label: r-rs-presbicia
+#| fig-height: 6
+#| fig-width: 10
+forest_ajuste(facet = "Tipo", filter(rsR, Modelo == "Presbicia (≥ 35 años)"))
+tabla_rs(filter(rsR, Modelo == "Presbicia (≥ 35 años)"), "Presbicia (≥ 35 años)")
+```
+
+:::
 
 ### Componentes principales
 
@@ -135,15 +295,13 @@ VIF máximo con las 16 variables originales: **`r round(max(vR), 2)`** (`r names
 Modelos lineales mixtos (`lmer`) con **término independiente aleatorio por paciente**: son la
 regresión múltiple del análisis sin medidas repetidas, pero usando todas las revisiones y teniendo
 en cuenta que las de un mismo paciente están correlacionadas. Mismas variables respuesta
-(ametropía con signo, |astigmatismo|, presbicia ≥ 35 años). Los p-valores usan la aproximación de
-Satterthwaite.
+(ametropía con signo, |astigmatismo|, presbicia ≥ 35 años). 
+
+<!-- Los p-valores usan la aproximación de
+Satterthwaite. -->
 
 ```{r}
 #| label: r-mm
-mm_specs <- list(
-  "Ametropía"             = list(y = "AMETROPIA.D", dd = dR),
-  "Astigmatismo |AST|"    = list(y = "AST.ABS",     dd = dR),
-  "Presbicia (≥ 35 años)" = list(y = "PRE.D",       dd = filter(dR, EDAD >= 35)))
 corre_mm <- function(x) bind_rows(lapply(names(mm_specs), function(nm) {
   s <- mm_specs[[nm]]
   m <- lmerTest::lmer(reformulate(c(x, cov_aj, "(1 | PAC)"), s$y), data = s$dd)
@@ -190,6 +348,7 @@ Las mismas dos partes que en el análisis sin medidas repetidas, con término in
 por paciente (`glmmTMB`): logística mixta para la presencia y Gamma mixta (enlace log) para la
 magnitud.
 
+<!-- 
 Si el modelo logístico mixto no es estimable de forma fiable (la desviación típica del efecto
 aleatorio se dispara porque casi todos los pacientes tienen siempre o nunca el defecto en sus
 revisiones), se sustituye por una **GEE** con correlación intercambiable y errores robustos,
@@ -220,7 +379,8 @@ dpR_o <- corre_2p_mixto(x_orig); dpR_p <- corre_2p_mixto(x_pca(pcaR$k))
 bind_rows(dpR_o |> mutate(Predictores = "Originales"), dpR_p |> mutate(Predictores = "PCA")) |>
   distinct(Predictores, Modelo, n, Pacientes, Método) |>
   kable(caption = "Observaciones y método de cada parte")
-```
+``` 
+-->
 
 ::: {.panel-tabset}
 
@@ -254,6 +414,6 @@ for (nm in names(specsR)) cat(tabla_coef(filter(dpR_p, Modelo == nm), nm), sep =
 #| label: guardar-resultados
 #| include: false
 dir.create(dir_resultados, showWarnings = FALSE)
-saveRDS(list(rmc = rmc, mmR_o = mmR_o, mmR_p = mmR_p, dpR_o = dpR_o, dpR_p = dpR_p),
+saveRDS(list(rmc = rmc, rsR = rsR, casosR = casosR, mmR_o = mmR_o, mmR_p = mmR_p, dpR_o = dpR_o, dpR_p = dpR_p),
         file.path(dir_resultados, "medidas-repetidas.rds"))
 ```
